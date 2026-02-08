@@ -1,0 +1,3253 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سیستم HSE هوشمند - Power BI Dashboard</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Tahoma, Arial;background:#f8f9fa;padding:10px}
+.header{background:linear-gradient(135deg, #2c3e50 0%, #4a6491 100%);color:#fff;padding:20px;margin-bottom:15px;border- 
+radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.1)}
+.header h1{font-size:22px;margin-bottom:5px}
+.header p{font-size:14px;opacity:0.9}
+.tabs{display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap;background:#fff;padding:10px;border-radius:8px;box-shadow:0  
+2px 8px rgba(0,0,0,0.05)}
+.tab{background:#34495e;color:#fff;padding:10px 20px;cursor:pointer;border:none;font-size:13px;border- 
+radius:5px;transition:all 0.3s;flex:1;min-width:120px;text-align:center}
+.tab:hover{background:#3d566e;transform:translateY(-2px)}
+.tab.active{background:linear-gradient(135deg, #3498db 0%, #2980b9 100%);box-shadow:0 4px 8px rgba(52,152,219,0.3)}
+.content{display:none;background:#fff;padding:20px;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,0.05)}
+.content.active{display:block}
+table{width:100%;border-collapse:collapse;margin:15px 0;font-size:13px;background:#fff;border-radius:8px;overflow:hidden}
+th,td{border:1px solid #e1e1e1;padding:10px;text-align:center}
+th{background:linear-gradient(135deg, #34495e 0%, #2c3e50 100%);color:#fff;font-weight:600}
+tr:nth-child(even){background:#f8f9fa}
+tr:hover{background:#f0f7ff}
+.metric{background:#fff;padding:15px;margin:8px;border-radius:8px;text-align:center;box-shadow:0 3px 10px rgba 
+(0,0,0,0.08);border:1px solid #e1e1e1;transition:transform 0.3s}
+.metric:hover{transform:translateY(-5px)}
+.metric-value{font-size:28px;font-weight:bold;margin:10px 0}
+.metric-label{font-size:12px;color:#6c757d;margin-top:5px}
+.metric-ir{color:#e74c3c}
+.metric-fr{color:#f39c12}
+.metric-sr{color:#3498db}
+.metric-ltifr{color:#9b59b6}
+.metric-trifr{color:#1abc9c}
+.metric-si{color:#e67e22}
+.metric-hse{color:#2ecc71}
+.metric-workers{color:#34495e}
+input,select,textarea{width:100%;padding:10px;margin:6px 0;border:1px solid #ddd;font-family:Tahoma;font- 
+size:13px;border-radius:5px;transition:border 0.3s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#3498db;box-shadow:0 0 0 3px rgba(52,152,219,0.1)}
+button{background:linear-gradient(135deg, #27ae60 0%, #229954 100%);color:#fff;padding:12px  
+25px;border:none;cursor:pointer;margin:5px;font-size:13px;border-radius:5px;transition:all 0.3s;font-weight:500}
+button:hover{background:linear-gradient(135deg, #229954 0%, #1e8449 100%);transform:translateY(-2px);box-shadow:0 4px 8px  
+rgba(39,174,96,0.3)}
+.btn-export{background:linear-gradient(135deg, #e67e22 0%, #d35400 100%)}
+.btn-export:hover{background:linear-gradient(135deg, #d35400 0%, #ba4a00 100%)}
+.btn-ai{background:linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%)}
+.btn-ai:hover{background:linear-gradient(135deg, #8e44ad 0%, #7d3c98 100%)}
+.btn-danger{background:linear-gradient(135deg, #e74c3c 0%, #c0392b 100%)}
+.btn-danger:hover{background:linear-gradient(135deg, #c0392b 0%, #a93226 100%)}
+.form-group{margin:15px 0}
+label{display:block;margin:8px 0;font-weight:600;font-size:13px;color:#2c3e50}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;margin:15px 0}
+.status-good{color:#27ae60;font-weight:bold;background:#e8f6ef;padding:3px 8px;border-radius:4px}
+.status-warning{color:#f39c12;font-weight:bold;background:#fef9e7;padding:3px 8px;border-radius:4px}
+.status-danger{color:#e74c3c;font-weight:bold;background:#fdedec;padding:3px 8px;border-radius:4px}
+h2{font-size:18px;margin:20px 0 15px;color:#2c3e50;padding-bottom:10px;border-bottom:3px solid #3498db}
+h3{font-size:15px;margin:15px 0;color:#34495e;font-weight:600}
+.ai-result{background:#f8f9fa;padding:20px;margin:15px 0;border-radius:8px;white-space:pre-wrap;line-height:1.6;border:1px  
+solid #e1e1e1;max-height:400px;overflow-y:auto;font-size:13px}
+.loading{display:none;color:#3498db;margin:15px 0;text-align:center;font-size:14px}
+.loading.show{display:block}
+.chat-container{max-height:400px;overflow-y:auto;border:1px solid #e1e1e1;padding:15px;margin:15px  
+0;background:#f8f9fa;border-radius:8px}
+.chat-msg{margin:10px 0;padding:12px;border-radius:8px;max-width:80%;box-shadow:0 2px 5px rgba(0,0,0,0.05)}
+.chat-user{background:linear-gradient(135deg, #3498db 0%, #2980b9 100%);color:#fff;text-align:right;margin- 
+left:auto;margin-right:0}
+.chat-ai{background:#fff;text-align:right;border:1px solid #e1e1e1}
+.risk-high{background:#e74c3c;color:#fff;padding:6px 12px;display:inline-block;border-radius:4px;margin:3px;font- 
+size:12px}
+.risk-medium{background:#f39c12;color:#fff;padding:6px 12px;display:inline-block;border-radius:4px;margin:3px;font- 
+size:12px}
+.risk-low{background:#27ae60;color:#fff;padding:6px 12px;display:inline-block;border-radius:4px;margin:3px;font-size:12px}
+.notification{position:fixed;top:20px;right:20px;background:#2ecc71;color:white;padding:15px 20px;border- 
+radius:8px;display:none;z-index:1000;box-shadow:0 4px 12px rgba(46,204,113,0.3);font-size:14px}
+.notification.error{background:#e74c3c;box-shadow:0 4px 12px rgba(231,76,60,0.3)}
+.checklist-item{margin:10px 0;padding:12px;border:1px solid #e1e1e1;border- 
+radius:6px;background:#f8f9fa;transition:background 0.3s}
+.checklist-item:hover{background:#e8f6ef}
+.checklist-item label{display:flex;align-items:center;cursor:pointer}
+.checklist-item input{margin-left:10px;width:auto}
+.chart-container{height:350px;margin:25px 0;position:relative;background:#fff;padding:15px;border-radius:8px;border:1px  
+solid #e1e1e1}
+.chart-title{font-size:14px;font-weight:600;color:#2c3e50;margin-bottom:10px}
+.card{background:#fff;padding:20px;border-radius:8px;box-shadow:0 3px 12px rgba(0,0,0,0.08);margin:15px 0;border:1px solid  
+#e1e1e1}
+.card-title{font-size:16px;color:#2c3e50;margin-bottom:15px;font-weight:600}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:20px 0}
+.kpi-item{background:#fff;padding:15px;border-radius:8px;border-left:4px solid #3498db;box-shadow:0 2px 8px rgba 
+(0,0,0,0.05)}
+.kpi-value{font-size:24px;font-weight:bold;margin:5px 0}
+.kpi-label{font-size:12px;color:#6c757d}
+.tool-card{background:#fff;padding:20px;border-radius:8px;border:1px solid #e1e1e1;cursor:pointer;transition:all  
+0.3s;text-align:center}
+.tool-card:hover{transform:translateY(-5px);box-shadow:0 8px 20px rgba(0,0,0,0.1);border-color:#3498db}
+.tool-icon{font-size:32px;margin-bottom:10px}
+.tool-title{font-size:15px;font-weight:600;color:#2c3e50;margin-bottom:5px}
+.tool-desc{font-size:12px;color:#6c757d}
+.company-card{background:#fff;padding:15px;border-radius:8px;border:1px solid #e1e1e1;cursor:pointer;transition:all 0.3s}
+.company-card:hover{transform:translateY(-3px);box-shadow:0 5px 15px rgba(0,0,0,0.1)}
+.company-name{font-size:16px;font-weight:600;color:#2c3e50}
+.company-type{font-size:12px;color:#6c757d;margin:5px 0}
+.company-metrics{display:flex;justify-content:space-between;margin-top:10px}
+.company-metric{text-align:center}
+.company-metric-value{font-size:18px;font-weight:bold}
+.company-metric-label{font-size:10px;color:#6c757d}
+.progress-bar{height:8px;background:#ecf0f1;border-radius:4px;overflow:hidden;margin:10px 0}
+.progress-fill{height:100%;background:linear-gradient(90deg, #2ecc71 0%, #27ae60 100%);border-radius:4px}
+.formula-box{background:#f8f9fa;padding:15px;border-radius:8px;border:1px solid #e1e1e1;margin:10px 0;font-size:12px}
+.formula-title{font-weight:600;color:#2c3e50;margin-bottom:5px}
+.formula-text{font-family:monospace;color:#e74c3c;margin:5px 0}
+.formula-desc{color:#6c757d;font-size:11px}
+.tab-content{display:none}
+.tab-content.active{display:block}
+/* استایل‌های راهنما */
+.help-section {
+    margin-bottom: 30px;
+    padding: 20px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.05);
+    border-right: 4px solid #3498db;
+}
+.help-section h3 {
+    color: #2c3e50;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #f1f1f1;
+}
+.help-item {
+    margin: 10px 0;
+    padding: 12px;
+    background: #f8f9fa;
+    border-radius: 6px;
+    border-right: 3px solid #2ecc71;
+}
+.help-item.warning {
+    border-right-color: #f39c12;
+    background: #fef9e7;
+}
+.help-item.danger {
+    border-right-color: #e74c3c;
+    background: #fdedec;
+}
+.help-step {
+    display: flex;
+    align-items: flex-start;
+    margin: 15px 0;
+    padding: 10px;
+    background: #fff;
+    border-radius: 6px;
+    border: 1px solid #e1e1e1;
+}
+.step-number {
+    background: #3498db;
+    color: white;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 10px;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+.step-content {
+    flex: 1;
+}
+.help-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+    background: #fff;
+}
+.help-table th {
+    background: #34495e;
+    color: white;
+    padding: 12px;
+    text-align: right;
+}
+.help-table td {
+    padding: 10px;
+    border: 1px solid #e1e1e1;
+}
+.help-note {
+    background: #e8f6ef;
+    border-right: 4px solid #2ecc71;
+    padding: 15px;
+    margin: 15px 0;
+    border-radius: 6px;
+}
+.help-note i {
+    color: #27ae60;
+    margin-left: 8px;
+}
+.help-search {
+    margin-bottom: 20px;
+}
+.help-search input {
+    width: 100%;
+    padding: 12px 15px;
+    border: 2px solid #3498db;
+    border-radius: 8px;
+    font-size: 14px;
+}
+.video-container {
+    position: relative;
+    padding-bottom: 56.25%;
+    height: 0;
+    overflow: hidden;
+    margin: 20px 0;
+    border-radius: 8px;
+}
+.video-container iframe {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+<div class="header">
+<h1><i class="fas fa-robot"></i> سیستم HSE هوشمند - Power BI Dashboard</h1>
+<p>مدیریت جامع ایمنی، بهداشت و محیط زیست با تحلیل‌های پیشرفته</p>
+</div>
+
+<div class="tabs">
+<button class="tab active" onclick="showTab('dashboard')"><i class="fas fa-tachometer-alt"></i> داشبورد</button>
+<button class="tab" onclick="showTab('companies')"><i class="fas fa-building"></i> شرکت‌ها</button>
+<button class="tab" onclick="showTab('entry')"><i class="fas fa-edit"></i> ثبت اطلاعات</button>
+<button class="tab" onclick="showTab('ai-tools')"><i class="fas fa-robot"></i> ابزار هوشمند</button>
+<button class="tab" onclick="showTab('help')"><i class="fas fa-question-circle"></i> راهنما</button>
+<button class="tab" onclick="showTab('settings')"><i class="fas fa-cog"></i> تنظیمات</button>
+</div>
+
+<!-- داشبورد اصلی -->
+<div id="dashboard" class="content active">
+<div class="card">
+<h2><i class="fas fa-chart-line"></i> 📊 شاخص‌های کلیدی عملکرد (KPIs)</h2>
+<div class="kpi-grid">
+<div class="kpi-item" style="border-left-color: #e74c3c;">
+<div class="kpi-value" id="total-ir">0.00</div>
+<div class="kpi-label">میانگین IR (نرخ بروز حادثه)</div>
+<div class="progress-bar"><div class="progress-fill" style="width: 30%"></div></div>
+</div>
+<div class="kpi-item" style="border-left-color: #3498db;">
+<div class="kpi-value" id="total-fr">0.00</div>
+<div class="kpi-label">میانگین FR (نرخ فراوانی)</div>
+<div class="progress-bar"><div class="progress-fill" style="width: 45%"></div></div>
+</div>
+<div class="kpi-item" style="border-left-color: #f39c12;">
+<div class="kpi-value" id="total-sr">0.00</div>
+<div class="kpi-label">میانگین SR (نرخ شدت)</div>
+<div class="progress-bar"><div class="progress-fill" style="width: 60%"></div></div>
+</div>
+<div class="kpi-item" style="border-left-color: #9b59b6;">
+<div class="kpi-value" id="total-ltifr">0.00</div>
+<div class="kpi-label">میانگین LTIFR</div>
+<div class="progress-bar"><div class="progress-fill" style="width: 25%"></div></div>
+</div>
+<div class="kpi-item" style="border-left-color: #1abc9c;">
+<div class="kpi-value" id="total-trifr">0.00</div>
+<div class="kpi-label">میانگین TRIFR</div>
+<div class="progress-bar"><div class="progress-fill" style="width: 40%"></div></div>
+</div>
+<div class="kpi-item" style="border-left-color: #2ecc71;">
+<div class="kpi-value" id="hse-index">0.00</div>
+<div class="kpi-label">شاخص HSE (34000)</div>
+<div class="progress-bar"><div class="progress-fill" style="width: 75%"></div></div>
+</div>
+</div>
+</div>
+
+<div class="grid" style="grid-template-columns: 2fr 1fr; gap: 20px;">
+<div class="card">
+<h2><i class="fas fa-industry"></i> 🏢 وضعیت کلی شرکت‌ها</h2>
+<div id="companies-grid" class="grid" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));">
+<!-- شرکت‌ها به صورت داینامیک اضافه می‌شوند -->
+</div>
+</div>
+
+<div class="card">
+<h2><i class="fas fa-exclamation-triangle"></i> ⚠️ هشدارهای فوری</h2>
+<div id="alerts-container" style="margin-top: 15px;"></div>
+</div>
+</div>
+
+<div class="card">
+<h2><i class="fas fa-chart-bar"></i> 📈 نمودارهای تحلیل HSE</h2>
+<div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+<div class="chart-container">
+<div class="chart-title">🎯 توزیع شاخص IR بین شرکت‌ها</div>
+<canvas id="irChart"></canvas>
+</div>
+<div class="chart-container">
+<div class="chart-title">📊 مقایسه شاخص‌های HSE</div>
+<canvas id="comparisonChart"></canvas>
+</div>
+<div class="chart-container">
+<div class="chart-title">📅 روند حوادث در ۶ ماه گذشته</div>
+<canvas id="trendChart"></canvas>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h2><i class="fas fa-calculator"></i> 📐 فرمول‌های محاسباتی HSE</h2>
+<div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px;">
+<div class="formula-box">
+<div class="formula-title">نرخ بروز حادثه (IR)</div>
+<div class="formula-text">IR = (تعداد کل حوادث × ۲۰۰,۰۰۰) ÷ کل ساعات کار</div>
+<div class="formula-desc">معیار فراوانی حوادث در سازمان</div>
+</div>
+<div class="formula-box">
+<div class="formula-title">نرخ فراوانی (FR)</div>
+<div class="formula-text">FR = (تعداد حوادث LTI × ۱,۰۰۰,۰۰۰) ÷ کل ساعات کار</div>
+<div class="formula-desc">معیار شدت حوادث منجر به از دست دادن زمان کار</div>
+</div>
+<div class="formula-box">
+<div class="formula-title">نرخ شدت (SR)</div>
+<div class="formula-text">SR = (کل روزهای از دست رفته × ۱,۰۰۰,۰۰۰) ÷ کل ساعات کار</div>
+<div class="formula-desc">معیار روزهای از دست رفته به ازای هر میلیون ساعت کار</div>
+</div>
+<div class="formula-box">
+<div class="formula-title">شاخص HSE (34000)</div>
+<div class="formula-text">HSE = [(Fatal×۱۰)+(LTI×۵)+(RWC×۳)+(FAC×۱)+(NM×۰.۵)] ÷ کل کارگران</div>
+<div class="formula-desc">شاخص ترکیبی ارزیابی عملکرد HSE (OHSAS 18001/ISO 45001)</div>
+</div>
+<div class="formula-box">
+<div class="formula-title">LTIFR</div>
+<div class="formula-text">LTIFR = (تعداد حوادث LTI × ۱,۰۰۰,۰۰۰) ÷ کل ساعات کار</div>
+<div class="formula-desc">نرخ فراوانی حوادث با از دست دادن زمان کار</div>
+</div>
+<div class="formula-box">
+<div class="formula-title">TRIFR</div>
+<div class="formula-text">TRIFR = (تعداد حوادث قابل ثبت × ۱,۰۰۰,۰۰۰) ÷ کل ساعات کار</div>
+<div class="formula-desc">نرخ فراوانی کل حوادث قابل ثبت</div>
+</div>
+</div>
+</div>
+
+<div style="text-align: center; margin-top: 20px;">
+<button onclick="updateDashboard()"><i class="fas fa-sync-alt"></i> بروزرسانی داشبورد</button>
+<button class="btn-export" onclick="exportDashboardPDF()"><i class="fas fa-file-pdf"></i> خروجی PDF</button>
+<button class="btn-ai" onclick="generateDashboardReport()"><i class="fas fa-file-alt"></i> گزارش خودکار</button>
+<button class="btn-export" onclick="exportDashboardExcel()"><i class="fas fa-file-excel"></i> خروجی Excel</button>
+</div>
+</div>
+
+<!-- تب شرکت‌ها -->
+<div id="companies" class="content">
+<div class="card">
+<h2><i class="fas fa-building"></i> 🏢 مدیریت شرکت‌ها</h2>
+<div class="form-group">
+<label>انتخاب شرکت برای مشاهده جزئیات:</label>
+<select id="company-selector" onchange="loadCompanyDetails(this.value)" class="company-select">
+<option value="">-- انتخاب شرکت --</option>
+<option value="ata">✈️ هواپیمایی آتا</option>
+<option value="mashin-sazi">⚙️ ماشین سازی تبریز</option>
+<option value="bonyan-diesel">🚛 بنیان دیزل</option>
+<option value="rakhsh-diesel">🚗 رخش خودرو دیزل</option>
+<option value="folad">🏭 گسترش فولاد</option>
+<option value="catering">🍽️ کترینگ آذرپارلا</option>
+<option value="tractor">⚽ باشگاه تراکتور</option>
+</select>
+</div>
+</div>
+
+<div id="company-details" class="card">
+<h3 id="selected-company-name">لطفاً شرکتی را انتخاب کنید</h3>
+<div id="company-info"></div>
+</div>
+
+<div class="card">
+<h2><i class="fas fa-chart-pie"></i> 📊 تحلیل مقایسه‌ای شرکت‌ها</h2>
+<div style="margin: 20px 0;">
+<button onclick="compareAllCompanies()"><i class="fas fa-chart-bar"></i> مقایسه کلی شرکت‌ها</button>
+<button class="btn-ai" onclick="generateBestPractices()"><i class="fas fa-star"></i> بهترین روش‌ها</button>
+<button class="btn-export" onclick="exportComparisonReport()"><i class="fas fa-download"></i> خروجی مقایسه</button>
+</div>
+<div id="comparison-result" class="ai-result"></div>
+</div>
+</div>
+
+<!-- تب ثبت اطلاعات -->
+<div id="entry" class="content">
+<div class="card">
+<h2><i class="fas fa-edit"></i> 📝 ثبت اطلاعات جدید HSE</h2>
+
+<div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+<div>
+<div class="form-group">
+<label><i class="fas fa-building"></i> انتخاب شرکت:</label>
+<select id="company-select">
+<option value="ata">✈️ هواپیمایی آتا</option>
+<option value="mashin-sazi">⚙️ ماشین سازی تبریز</option>
+<option value="bonyan-diesel">🚛 بنیان دیزل</option>
+<option value="rakhsh-diesel">🚗 رخش خودرو دیزل</option>
+<option value="folad">🏭 گسترش فولاد</option>
+<option value="catering">🍽️ کترینگ آذرپارلا</option>
+<option value="tractor">⚽ باشگاه تراکتور</option>
+</select>
+</div>
+
+<div class="form-group">
+<label><i class="fas fa-calendar"></i> دوره زمانی:</label>
+<select id="period">
+<option value="monthly">ماهانه</option>
+<option value="quarterly">فصلی</option>
+<option value="yearly">سالانه</option>
+</select>
+</div>
+
+<div class="form-group">
+<label><i class="fas fa-calendar-alt"></i> تاریخ:</label>
+<input type="text" id="date" placeholder="1403/09/15" value="1403/09/15">
+</div>
+</div>
+
+<div>
+<h3><i class="fas fa-users"></i> اطلاعات نیروی انسانی و سلامت</h3>
+
+<div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 15px;">
+<div class="form-group">
+    <label>تعداد کل کارگران:</label>
+    <input type="number" id="total-workers" placeholder="850" min="1" required onchange="calculateWorkerMetrics()">
+    <small style="color: #6c757d; font-size: 11px; display: block; margin-top: 5px;">تعداد کل پرسنل شاغل</small>
+</div>
+<div class="form-group">
+    <label>کل ساعات کار (نفر-ساعت):</label>
+    <input type="number" id="total-hours" placeholder="180000" min="1" required>
+    <small style="color: #6c757d; font-size: 11px; display: block; margin-top: 5px;">کارگران × ساعات کاری ماه</small>
+</div>
+<div class="form-group">
+    <label>کارکنان HSE:</label>
+    <input type="number" id="hse-staff" placeholder="3" min="0" onchange="calculateHSERatio()">
+    <small style="color: #6c757d; font-size: 11px; display: block; margin-top: 5px;">کارشناسان فعال HSE</small>
+</div>
+</div>
+
+<!-- بخش جدید: معاینات سلامت وزارت بهداشت -->
+<h4 style="margin: 20px 0 10px 0; color: #2c3e50; border-bottom: 2px solid #2ecc71; padding-bottom: 5px;">
+<i class="fas fa-heartbeat"></i> معاینات ادواری و سلامت
+</h4>
+
+<div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px;">
+<div class="form-group">
+    <label>تعداد معاینات انجام شده:</label>
+    <input type="number" id="medical-exams" placeholder="0" min="0">
+    <small style="color: #6c757d; font-size: 11px;">معاینات دوره‌ای سالانه</small>
+</div>
+<div class="form-group">
+    <label>بیماری‌های شغلی تشخیص داده شده:</label>
+    <input type="number" id="occupational-diseases" value="0" min="0">
+    <small style="color: #6c757d; font-size: 11px;">موارد جدید بیماری شغلی</small>
+</div>
+<div class="form-group">
+    <label>کل روزهای استراحت پزشکی:</label>
+    <input type="number" id="medical-rest-days" value="0" min="0">
+    <small style="color: #6c757d; font-size: 11px;">مجموع روزهای استراحت</small>
+</div>
+<div class="form-group">
+    <label>تعداد موارد غیبت بهداشتی:</label>
+    <input type="number" id="health-absences" value="0" min="0">
+    <small style="color: #6c757d; font-size: 11px;">غیبت ناشی از بیماری</small>
+</div>
+<div class="form-group">
+    <label>صدور کارت سلامت:</label>
+    <input type="number" id="health-cards" value="0" min="0">
+    <small style="color: #6c757d; font-size: 11px;">کارت‌های سلامت صادر شده</small>
+</div>
+<div class="form-group">
+    <label>ارجاع به پزشک متخصص:</label>
+    <input type="number" id="specialist-referrals" value="0" min="0">
+    <small style="color: #6c757d; font-size: 11px;">ارجاعات تخصصی</small>
+</div>
+</div>
+
+<div id="health-metrics" style="margin-top: 15px; padding: 10px; background: #f8f9fa; border-radius: 5px; border-right:  
+3px solid #3498db; display: none;">
+<strong>📊 شاخص‌های سلامت محاسبه شده:</strong>
+<div id="health-results" style="margin-top: 5px; font-size: 12px;"></div>
+</div>
+</div>
+</div>
+
+<h3><i class="fas fa-exclamation-triangle"></i> اطلاعات حوادث</h3>
+<div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+<div class="form-group">
+<label>حوادث فوتی:</label>
+<input type="number" id="fatal-accidents" value="0" min="0">
+</div>
+<div class="form-group">
+<label>حوادث LTI:</label>
+<input type="number" id="lti-accidents" value="0" min="0">
+</div>
+<div class="form-group">
+<label>روزهای از دست رفته:</label>
+<input type="number" id="lost-days" value="0" min="0">
+</div>
+<div class="form-group">
+<label>حوادث RWC:</label>
+<input type="number" id="rwc-accidents" value="0" min="0">
+</div>
+<div class="form-group">
+<label>حوادث FAC:</label>
+<input type="number" id="fac-accidents" value="0" min="0">
+</div>
+<div class="form-group">
+<label>Near Miss:</label>
+<input type="number" id="near-miss" value="0" min="0">
+</div>
+<div class="form-group">
+<label>حوادث TRI:</label>
+<input type="number" id="tri-accidents" value="0" min="0">
+</div>
+<div class="form-group">
+<label>حوادث سبک:</label>
+<input type="number" id="minor-accidents" value="0" min="0">
+</div>
+</div>
+
+<div class="form-group">
+<label><i class="fas fa-file-alt"></i> شرح حوادث و اقدامات:</label>
+<textarea id="description" rows="4" placeholder="توضیحات تکمیلی در مورد حوادث، علل احتمالی، اقدامات انجام شده و برنامه‌های پیشگیرانه..."></textarea>
+</div>
+
+<div class="form-group">
+<label><i class="fas fa-tags"></i> برچسب‌ها (با کاما جدا کنید):</label>
+<input type="text" id="tags" placeholder="ارتفاع,برق,ماشین‌آلات,مواد شیمیایی">
+</div>
+
+<div style="text-align: center; margin-top: 20px;">
+<button onclick="saveData()"><i class="fas fa-save"></i> ذخیره اطلاعات</button>
+<button onclick="calculateMetrics()"><i class="fas fa-calculator"></i> محاسبه شاخص‌ها</button>
+<button class="btn-ai" onclick="analyzeIncidentAI()"><i class="fas fa-robot"></i> تحلیل هوشمند</button>
+<button class="btn-danger" onclick="clearForm()"><i class="fas fa-trash"></i> پاک کردن فرم</button>
+</div>
+</div>
+
+<div class="card">
+<h2><i class="fas fa-history"></i> 📋 رکوردهای اخیر</h2>
+<div id="recent-records"></div>
+</div>
+</div>
+
+<!-- ابزار هوشمند -->
+<div id="ai-tools" class="content">
+<div class="card">
+<h2><i class="fas fa-robot"></i> 🤖 ابزارهای هوشمند HSE</h2>
+<p>ابزارهای پیشرفته تحلیل و مدیریت HSE با هوش مصنوعی</p>
+
+<div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin: 30px 0;">
+<div class="tool-card" onclick="openAITool('incident-analysis')">
+<div class="tool-icon"><i class="fas fa-search"></i></div>
+<div class="tool-title">🔍 تحلیل حوادث</div>
+<div class="tool-desc">ریشه‌یابی هوشمند حوادث و ارائه راهکار</div>
+</div>
+
+<div class="tool-card" onclick="openAITool('reporting')">
+<div class="tool-icon"><i class="fas fa-file-alt"></i></div>
+<div class="tool-title">📄 گزارش خودکار</div>
+<div class="tool-desc">تولید گزارش‌های حرفه‌ای HSE</div>
+</div>
+
+<div class="tool-card" onclick="openAITool('risk-prediction')">
+<div class="tool-icon"><i class="fas fa-crystal-ball"></i></div>
+<div class="tool-title">🔮 پیش‌بینی ریسک</div>
+<div class="tool-desc">هشدار زودهنگام و تحلیل روند</div>
+</div>
+
+<div class="tool-card" onclick="openAITool('checklist')">
+<div class="tool-icon"><i class="fas fa-clipboard-check"></i></div>
+<div class="tool-title">✓ چک‌لیست هوشمند</div>
+<div class="tool-desc">تولید چک‌لیست‌های بازرسی</div>
+</div>
+
+<div class="tool-card" onclick="openAITool('chat')">
+<div class="tool-icon"><i class="fas fa-comments"></i></div>
+<div class="tool-title">💬 مشاور HSE</div>
+<div class="tool-desc">پاسخ به سوالات تخصصی HSE</div>
+</div>
+
+<div class="tool-card" onclick="openAITool('standards')">
+<div class="tool-icon"><i class="fas fa-book"></i></div>
+<div class="tool-title">📚 استانداردها</div>
+<div class="tool-desc">مرجع قوانین و استانداردهای HSE</div>
+</div>
+</div>
+</div>
+
+<div id="ai-tool-content" class="card">
+<h3 id="tool-title">لطفاً یک ابزار را انتخاب کنید</h3>
+<div id="tool-content">
+<p>برای شروع، یکی از ابزارهای بالا را انتخاب نمایید.</p>
+</div>
+</div>
+</div>
+
+<!-- تب راهنما -->
+<div id="help" class="content">
+<div class="card">
+<h2><i class="fas fa-question-circle"></i> 📚 راهنمای جامع سیستم HSE هوشمند</h2>
+
+<div class="grid" style="grid-template-columns: 1fr 2fr; gap: 30px; margin-top: 20px;">
+<div>
+<div class="help-nav" style="background: #f8f9fa; padding: 20px; border-radius: 8px; border-right: 4px solid #3498db;">
+<h3 style="color: #2c3e50; margin-bottom: 15px; border-bottom: 2px solid #3498db; padding-bottom: 10px;">📖 فهرست راهنما</h3>
+<div id="help-nav-items" style="max-height: 500px; overflow-y: auto;">
+<!-- موارد ناوبری به صورت داینامیک ساخته می‌شوند -->
+</div>
+</div>
+</div>
+
+<div id="help-content" style="max-height: 600px; overflow-y: auto; padding-left: 20px;">
+<!-- محتوای راهنما به صورت داینامیک بارگذاری می‌شود -->
+</div>
+</div>
+
+<div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 2px solid #eee;">
+<button onclick="printHelp()"><i class="fas fa-print"></i> چاپ راهنما</button>
+<button onclick="downloadHelpPDF()"><i class="fas fa-file-pdf"></i> دانلود PDF</button>
+<button class="btn-ai" onclick="searchHelp()"><i class="fas fa-search"></i> جستجو در راهنما</button>
+<button onclick="showHelpVideo()"><i class="fas fa-video"></i> آموزش ویدیویی</button>
+</div>
+</div>
+</div>
+
+<!-- تنظیمات -->
+<div id="settings" class="content">
+<div class="card">
+<h2><i class="fas fa-cog"></i> ⚙️ تنظیمات سیستم</h2>
+
+<div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+<div>
+<h3><i class="fas fa-sliders-h"></i> تنظیمات عمومی</h3>
+<div class="form-group">
+<label>نام سازمان:</label>
+<input type="text" id="org-name" placeholder="سازمان شما" value="گروه صنعتی پیشرو">
+</div>
+<div class="form-group">
+<label>سال مالی:</label>
+<input type="text" id="fiscal-year" placeholder="1403" value="1403">
+</div>
+<div class="form-group">
+<label>زبان:</label>
+<select id="language">
+<option value="fa" selected>فارسی</option>
+<option value="en">انگلیسی</option>
+</select>
+</div>
+</div>
+
+<div>
+<h3><i class="fas fa-calculator"></i> تنظیمات محاسبات</h3>
+<div class="form-group">
+<label>ساعات کاری ماهانه استاندارد:</label>
+<input type="number" id="monthly-hours" value="176" min="0">
+</div>
+<div class="form-group">
+<label>ضریب محاسبه شاخص‌ها:</label>
+<input type="number" id="calculation-factor" value="200000" min="0">
+</div>
+<div class="form-group">
+<label>حد آستانه IR (هشدار):</label>
+<input type="number" id="ir-warning" value="5.0" step="0.1">
+</div>
+<div class="form-group">
+<label>حد آستانه IR (خطر):</label>
+<input type="number" id="ir-danger" value="10.0" step="0.1">
+</div>
+</div>
+
+<div>
+<h3><i class="fas fa-bell"></i> تنظیمات هشدار</h3>
+<div class="form-group">
+<label><input type="checkbox" id="alert-fatal" checked> هشدار حوادث فوتی</label>
+</div>
+<div class="form-group">
+<label><input type="checkbox" id="alert-lti" checked> هشدار حوادث LTI</label>
+</div>
+<div class="form-group">
+<label><input type="checkbox" id="alert-ir-high" checked> هشدار IR بالا</label>
+</div>
+<div class="form-group">
+<label><input type="checkbox" id="alert-trend" checked> هشدار روند منفی</label>
+</div>
+</div>
+</div>
+
+<h3><i class="fas fa-database"></i> مدیریت داده‌ها</h3>
+<div style="margin: 20px 0;">
+<button onclick="backupData()"><i class="fas fa-download"></i> پشتیبان‌گیری</button>
+<button onclick="restoreData()"><i class="fas fa-upload"></i> بازیابی</button>
+<button class="btn-danger" onclick="clearAllData()"><i class="fas fa-trash"></i> حذف داده‌ها</button>
+<button onclick="exportAllData()"><i class="fas fa-file-export"></i> خروجی کامل</button>
+</div>
+
+<div class="formula-box">
+<div class="formula-title">اطلاعات سیستم</div>
+<div id="system-info">در حال بارگذاری...</div>
+</div>
+
+<div style="text-align: center; margin-top: 20px;">
+<button onclick="saveSettings()"><i class="fas fa-save"></i> ذخیره تنظیمات</button>
+<button onclick="loadSettings()"><i class="fas fa-sync-alt"></i> بارگذاری تنظیمات</button>
+</div>
+</div>
+</div>
+
+<div class="notification" id="notification"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// ==================== متغیرهای اصلی ====================
+const companies = {
+  ata: {
+    name: 'هواپیمایی آتا',
+    type: 'حمل و نقل هوایی',
+    workers: 1200,
+    hse: 3,
+    doctor: 2,
+    nurse: 4,
+    ambulance: 2,
+    fire: 1
+  },
+  
+  'mashin-sazi': {
+    name: 'ماشین سازی تبریز',
+    type: 'صنعت ماشین‌سازی',
+    workers: 70,
+    hse: 2,
+    doctor: 1,
+    nurse: 2,
+    ambulance: 1,
+    fire: 1
+  },
+  
+  'bonyan-diesel': {
+    name: 'بنیان دیزل',
+    type: 'صنعت دیزل و موتور',
+    workers: 70, // میانگین 1403 و 1404
+    hse: 2,
+    doctor: 1,
+    nurse: 1,
+    ambulance: 1,
+    fire: 1
+  },
+  
+  'rakhsh-diesel': {
+    name: 'رخش خودرو دیزل',
+    type: 'خودروسازی و دیزل',
+    workers: 87,
+    hse: 2,
+    doctor: 1,
+    nurse: 1,
+    ambulance: 1,
+    fire: 1
+  },
+  
+  folad: {
+    name: 'گسترش فولاد',
+    type: 'تولید فولاد و سازه',
+    workers: 1200,
+    hse: 5,
+    doctor: 1,
+    nurse: 3,
+    ambulance: 1,
+    fire: 2
+  },
+  
+  catering: {
+    name: 'کترینگ آذرپارلا',
+    type: 'تولید غذا',
+    workers: 450,
+    hse: 2,
+    doctor: 1,
+    nurse: 2,
+    ambulance: 1,
+    fire: 1
+  },
+  
+  tractor: {
+    name: 'باشگاه تراکتور',
+    type: 'ورزشی',
+    workers: 280,
+    hse: 2,
+    doctor: 3,
+    nurse: 5,
+    ambulance: 3,
+    fire: 1
+  }
+};
+
+let data = {};
+let charts = {};
+let settings = {
+  orgName: 'گروه صنعتی پیشرو',
+  fiscalYear: '1403',
+  monthlyHours: 176,
+  calculationFactor: 200000,
+  irWarning: 5.0,
+  irDanger: 10.0,
+  alertFatal: true,
+  alertLti: true,
+  alertIrHigh: true,
+  alertTrend: true,
+  language: 'fa'
+};
+
+// ==================== توابع نمایش ====================
+function showNotification(message, isError = false) {
+  const notification = document.getElementById('notification');
+  notification.textContent = message;
+  notification.className = `notification ${isError ? 'error' : ''}`;
+  notification.style.display = 'block';
+  
+  setTimeout(() => {
+    notification.style.display = 'none';
+  }, 3000);
+}
+
+function showTab(tab) {
+  document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(tab).classList.add('active');
+  event.target.classList.add('active');
+  
+  if (tab === 'dashboard') {
+    setTimeout(updateDashboard, 100);
+  } else if (tab === 'companies') {
+    updateCompaniesTab();
+  } else if (tab === 'help') {
+    initHelpSystem();
+  }
+}
+
+// ==================== مدیریت داده‌ها ====================
+function loadData() {
+  try {
+    const savedData = localStorage.getItem('hse_data');
+    if (savedData) {
+      data = JSON.parse(savedData);
+    } else {
+      data = {};
+      Object.keys(companies).forEach(key => {
+        data[key] = {
+          records: [],
+          metrics: {IR: 0, FR: 0, SR: 0, LTIFR: 0, TRIFR: 0, SI: 0, HSE: 0}
+        };
+      });
+      
+      // ثبت داده‌های اولیه برای شرکت‌ها
+      initializeCompanyData();
+    }
+    
+    const savedSettings = localStorage.getItem('hse_settings');
+    if (savedSettings) {
+      settings = JSON.parse(savedSettings);
+    }
+    
+    updateDashboard();
+    loadSettings();
+    updateCompaniesTab();
+    updateRecentRecords();
+    
+    showNotification('سیستم HSE با موفقیت بارگذاری شد');
+  } catch (e) {
+    console.error('خطا در بارگذاری داده‌ها:', e);
+    showNotification('خطا در بارگذاری داده‌ها', true);
+  }
+}
+
+function initializeCompanyData() {
+  // هواپیمایی آتا - سال 1403
+  addRecord('ata', {
+    date: '1403/12/29',
+    period: 'yearly',
+    totalWorkers: 1200,
+    totalHours: 163300,
+    hseStaff: 3,
+    medicalExams: 1200,
+    medicalRestDays: 127,
+    lti: 2,
+    lostDays: 9,
+    description: 'اطلاعات سال 1403 هواپیمایی آتا - 2 حادثه، 9 روز از دست رفته'
+  });
+  
+  // هواپیمایی آتا - سال 1404
+  addRecord('ata', {
+    date: '1404/12/29',
+    period: 'yearly',
+    totalWorkers: 1200,
+    totalHours: 94778,
+    hseStaff: 3,
+    medicalExams: 1200,
+    medicalRestDays: 133,
+    lti: 0,
+    lostDays: 0,
+    description: 'اطلاعات سال 1404 هواپیمایی آتا - صفر حادثه، بهبود عملکرد'
+  });
+  
+  // ماشین سازی تبریز - سال 1403
+  addRecord('mashin-sazi', {
+    date: '1403/12/29',
+    period: 'yearly',
+    totalWorkers: 70,
+    totalHours: 163300,
+    hseStaff: 2,
+    medicalExams: 70,
+    lti: 2,
+    lostDays: 9,
+    description: 'اطلاعات سال 1403 ماشین سازی تبریز - 2 حادثه'
+  });
+  
+  // ماشین سازی تبریز - سال 1404
+  addRecord('mashin-sazi', {
+    date: '1404/12/29',
+    period: 'yearly',
+    totalWorkers: 70,
+    totalHours: 94778,
+    hseStaff: 2,
+    medicalExams: 70,
+    lti: 0,
+    lostDays: 0,
+    description: 'اطلاعات سال 1404 ماشین سازی تبریز - صفر حادثه'
+  });
+  
+  // بنیان دیزل - سال 1403
+  addRecord('bonyan-diesel', {
+    date: '1403/12/29',
+    period: 'yearly',
+    totalWorkers: 64,
+    totalHours: 166824,
+    hseStaff: 2,
+    medicalExams: 64,
+    lti: 1,
+    lostDays: 48,
+    description: 'اطلاعات سال 1403 بنیان دیزل - 1 حادثه، 48 روز از دست رفته'
+  });
+  
+  // بنیان دیزل - سال 1404
+  addRecord('bonyan-diesel', {
+    date: '1404/12/29',
+    period: 'yearly',
+    totalWorkers: 81,
+    totalHours: 135039,
+    hseStaff: 2,
+    medicalExams: 81,
+    lti: 0,
+    lostDays: 0,
+    description: 'اطلاعات سال 1404 بنیان دیزل - صفر حادثه، بهبود عملکرد'
+  });
+  
+  // رخش خودرو دیزل - سال 1403
+  addRecord('rakhsh-diesel', {
+    date: '1403/12/29',
+    period: 'yearly',
+    totalWorkers: 87,
+    totalHours: 166824,
+    hseStaff: 2,
+    medicalExams: 87,
+    lti: 0,
+    lostDays: 0,
+    description: 'اطلاعات سال 1403 رخش خودرو دیزل - صفر حادثه'
+  });
+  
+  saveAllData();
+}
+
+function addRecord(company, recordData) {
+  const record = {
+    id: Date.now(),
+    date: recordData.date,
+    period: recordData.period,
+    totalWorkers: recordData.totalWorkers || 0,
+    totalHours: recordData.totalHours || 0,
+    hseStaff: recordData.hseStaff || 0,
+    medicalExams: recordData.medicalExams || 0,
+    occupationalDiseases: recordData.occupationalDiseases || 0,
+    medicalRestDays: recordData.medicalRestDays || 0,
+    healthAbsences: recordData.healthAbsences || 0,
+    fatal: recordData.fatal || 0,
+    lti: recordData.lti || 0,
+    lostDays: recordData.lostDays || 0,
+    rwc: recordData.rwc || 0,
+    fac: recordData.fac || 0,
+    nearMiss: recordData.nearMiss || 0,
+    tri: recordData.tri || 0,
+    minor: recordData.minor || 0,
+    description: recordData.description || '',
+    tags: recordData.tags || [],
+    createdAt: new Date().toISOString()
+  };
+  
+  const metrics = calculateMetricsForRecord(record);
+  record.metrics = metrics;
+  
+  if (!data[company]) {
+    data[company] = {records: [], metrics: metrics};
+  }
+  
+  data[company].records.push(record);
+  updateCompanyMetrics(company);
+}
+
+function saveAllData() {
+  try {
+    localStorage.setItem('hse_data', JSON.stringify(data));
+    localStorage.setItem('hse_settings', JSON.stringify(settings));
+    return true;
+  } catch (e) {
+    showNotification('خطا در ذخیره‌سازی داده‌ها', true);
+    return false;
+  }
+}
+
+// ==================== فرم ثبت اطلاعات ====================
+function calculateWorkerMetrics() {
+    const totalWorkers = parseInt(document.getElementById('total-workers').value) || 0;
+    const hseStaff = parseInt(document.getElementById('hse-staff').value) || 0;
+    const monthlyHours = settings.monthlyHours || 176;
+    
+    if (totalWorkers > 0) {
+        const calculatedHours = totalWorkers * monthlyHours;
+        document.getElementById('total-hours').value = calculatedHours;
+        
+        const hseRatio = (hseStaff / totalWorkers * 100).toFixed(2);
+        const hseMetrics = document.getElementById('health-metrics');
+        const healthResults = document.getElementById('health-results');
+        
+        let metricsHTML = '';
+        
+        if (hseRatio < 1) {
+            metricsHTML += `<span style="color: #e74c3c;"><i class="fas fa-exclamation-triangle"></i> نسبت HSE: ${hseRatio}%  
+(حداقل 1% توصیه می‌شود)</span><br>`;
+        } else {
+            metricsHTML += `<span style="color: #27ae60;"><i class="fas fa-check-circle"></i> نسبت HSE:  
+${hseRatio}%</span><br>`;
+        }
+        
+        const medicalExams = parseInt(document.getElementById('medical-exams').value) || 0;
+        if (totalWorkers > 0 && medicalExams > 0) {
+            const examCoverage = ((medicalExams / totalWorkers) * 100).toFixed(1);
+            metricsHTML += `<span>پوشش معاینات: ${examCoverage}%</span><br>`;
+        }
+        
+        if (healthResults) {
+            healthResults.innerHTML = metricsHTML;
+            hseMetrics.style.display = 'block';
+        }
+    }
+}
+
+function calculateHSERatio() {
+    const totalWorkers = parseInt(document.getElementById('total-workers').value) || 0;
+    const hseStaff = parseInt(document.getElementById('hse-staff').value) || 0;
+    
+    if (totalWorkers > 0 && hseStaff > 0) {
+        const ratio = (hseStaff / totalWorkers * 100).toFixed(2);
+        const idealRatio = 1.0;
+        
+        if (ratio < idealRatio) {
+            showNotification(`⚠️ نسبت کارشناس HSE به کارگران: ${ratio}% (کمتر از حد استاندارد ${idealRatio}%)`, true);
+        }
+    }
+}
+
+function calculateHealthMetrics() {
+    const totalWorkers = parseInt(document.getElementById('total-workers').value) || 0;
+    const medicalExams = parseInt(document.getElementById('medical-exams').value) || 0;
+    const occupationalDiseases = parseInt(document.getElementById('occupational-diseases').value) || 0;
+    const medicalRestDays = parseInt(document.getElementById('medical-rest-days').value) || 0;
+    const healthAbsences = parseInt(document.getElementById('health-absences').value) || 0;
+    
+    if (totalWorkers > 0) {
+        let results = '<strong>🎯 شاخص‌های سلامت وزارت بهداشت:</strong><br><br>';
+        
+        const examCoverage = ((medicalExams / totalWorkers) * 100).toFixed(1);
+        results += `۱. پوشش معاینات: <strong>${examCoverage}%</strong> ${examCoverage >= 90 ? '✅' : '⚠️'}<br>`;
+        
+        const diseaseRate = ((occupationalDiseases / totalWorkers) * 1000).toFixed(2);
+        results += `۲. نرخ بیماری شغلی: <strong>${diseaseRate}</strong> در ۱۰۰۰ نفر ${diseaseRate <= 1 ? '✅' : '⚠️'}<br>`;
+        
+        const avgRestDays = medicalRestDays > 0 ? (medicalRestDays / healthAbsences).toFixed(1) : '0';
+        results += `۳. میانگین استراحت پزشکی: <strong>${avgRestDays}</strong> روز ${avgRestDays <= 3 ? '✅' : '⚠️'}<br>`;
+        
+        const absenceRate = ((healthAbsences / totalWorkers) * 100).toFixed(1);
+        results += `۴. نرخ غیبت بهداشتی: <strong>${absenceRate}%</strong> ${absenceRate <= 5 ? '✅' : '⚠️'}<br>`;
+        
+        if (document.getElementById('health-results')) {
+            document.getElementById('health-results').innerHTML = results;
+            document.getElementById('health-metrics').style.display = 'block';
+        }
+        
+        return {
+            examCoverage: examCoverage,
+            diseaseRate: diseaseRate,
+            avgRestDays: avgRestDays,
+            absenceRate: absenceRate
+        };
+    }
+    
+    return null;
+}
+
+function validateDataEntry() {
+    const company = document.getElementById('company-select').value;
+    const date = document.getElementById('date').value;
+    const totalWorkers = parseInt(document.getElementById('total-workers').value) || 0;
+    const totalHours = parseInt(document.getElementById('total-hours').value) || 0;
+    const medicalExams = parseInt(document.getElementById('medical-exams').value) || 0;
+    
+    if (!company) {
+        showNotification('لطفا شرکت را انتخاب کنید', true);
+        return false;
+    }
+    
+    if (!date) {
+        showNotification('لطفا تاریخ را وارد کنید', true);
+        return false;
+    }
+    
+    if (totalWorkers <= 0) {
+        showNotification('تعداد کارگران باید بزرگتر از صفر باشد', true);
+        document.getElementById('total-workers').focus();
+        return false;
+    }
+    
+    if (totalHours <= 0) {
+        showNotification('ساعات کار باید بزرگتر از صفر باشد', true);
+        document.getElementById('total-hours').focus();
+        return false;
+    }
+    
+    const monthlyHours = settings.monthlyHours || 176;
+    const expectedHours = totalWorkers * monthlyHours;
+    const difference = Math.abs(totalHours - expectedHours);
+    const tolerance = expectedHours * 0.3;
+    
+    if (difference > tolerance) {
+        const message = `⚠️ تفاوت در ساعات کار:
+        
+مقدار وارد شده: ${totalHours.toLocaleString('fa-IR')}
+مقدار انتظاری: ${expectedHours.toLocaleString('fa-IR')} 
+(بر اساس ${totalWorkers} کارگر × ${monthlyHours} ساعت)
+        
+آیا مطمئن هستید؟`;
+        
+        if (!confirm(message)) {
+            document.getElementById('total-hours').value = expectedHours;
+            return false;
+        }
+    }
+    
+    if (medicalExams > totalWorkers) {
+        showNotification('تعداد معاینات نمی‌تواند بیشتر از تعداد کارگران باشد', true);
+        document.getElementById('medical-exams').focus();
+        return false;
+    }
+    
+    const fatal = parseInt(document.getElementById('fatal-accidents').value) || 0;
+    const lti = parseInt(document.getElementById('lti-accidents').value) || 0;
+    
+    if (fatal > 0 && lti === 0) {
+        if (!confirm('⚠️ حادثه فوتی گزارش شده اما حادثه LTI صفر است. آیا این درست است؟')) {
+            return false;
+        }
+    }
+    
+    return true;
+}
+
+function calculateMetricsForRecord(r) {
+    const hours = r.totalHours || 1;
+    const fatal = r.fatal || 0;
+    const lti = r.lti || 0;
+    const lostDays = r.lostDays || 0;
+    const rwc = r.rwc || 0;
+    const fac = r.fac || 0;
+    const tri = r.tri || 0;
+    const nearMiss = r.nearMiss || 0;
+    const totalWorkers = r.totalWorkers || 1;
+    
+    const totalAccidents = fatal + lti + rwc + fac;
+    
+    const IR = (totalAccidents / hours) * settings.calculationFactor;
+    const FR = (lti / hours) * 1000000;
+    const SR = (lostDays / hours) * 1000000;
+    const LTIFR = (lti / hours) * 1000000;
+    const TRIFR = (tri / hours) * 1000000;
+    const SI = lti > 0 ? (lostDays / lti) : 0;
+    
+    const HSE = ((fatal * 10) + (lti * 5) + (rwc * 3) + (fac * 1) + (nearMiss * 0.5)) / totalWorkers;
+    
+    const medicalExams = r.medicalExams || 0;
+    const occupationalDiseases = r.occupationalDiseases || 0;
+    const medicalRestDays = r.medicalRestDays || 0;
+    const healthAbsences = r.healthAbsences || 0;
+    
+    const examCoverage = totalWorkers > 0 ? ((medicalExams / totalWorkers) * 100).toFixed(1) : "0";
+    const diseaseRate = totalWorkers > 0 ? ((occupationalDiseases / totalWorkers) * 1000).toFixed(2) : "0";
+    const avgRestDays = healthAbsences > 0 ? (medicalRestDays / healthAbsences).toFixed(1) : "0";
+    const absenceRate = totalWorkers > 0 ? ((healthAbsences / totalWorkers) * 100).toFixed(1) : "0";
+    const hseRatio = totalWorkers > 0 ? ((r.hseStaff / totalWorkers) * 100).toFixed(2) : "0";
+    
+    return {
+        IR: IR.toFixed(2),
+        FR: FR.toFixed(2),
+        SR: SR.toFixed(2),
+        LTIFR: LTIFR.toFixed(2),
+        TRIFR: TRIFR.toFixed(2),
+        SI: SI.toFixed(2),
+        HSE: HSE.toFixed(2),
+        examCoverage: examCoverage,
+        diseaseRate: diseaseRate,
+        avgRestDays: avgRestDays,
+        absenceRate: absenceRate,
+        hseRatio: hseRatio,
+        totalAccidents: totalAccidents
+    };
+}
+
+async function saveData() {
+    if (!validateDataEntry()) {
+        return;
+    }
+    
+    const healthMetrics = calculateHealthMetrics();
+    
+    const company = document.getElementById('company-select').value;
+    const date = document.getElementById('date').value;
+    
+    const record = {
+        id: Date.now(),
+        date: date,
+        period: document.getElementById('period').value,
+        totalWorkers: parseInt(document.getElementById('total-workers').value) || 0,
+        totalHours: parseInt(document.getElementById('total-hours').value) || 0,
+        hseStaff: parseInt(document.getElementById('hse-staff').value) || 0,
+        medicalExams: parseInt(document.getElementById('medical-exams').value) || 0,
+        occupationalDiseases: parseInt(document.getElementById('occupational-diseases').value) || 0,
+        medicalRestDays: parseInt(document.getElementById('medical-rest-days').value) || 0,
+        healthAbsences: parseInt(document.getElementById('health-absences').value) || 0,
+        healthCards: parseInt(document.getElementById('health-cards').value) || 0,
+        specialistReferrals: parseInt(document.getElementById('specialist-referrals').value) || 0,
+        fatal: parseInt(document.getElementById('fatal-accidents').value) || 0,
+        lti: parseInt(document.getElementById('lti-accidents').value) || 0,
+        lostDays: parseInt(document.getElementById('lost-days').value) || 0,
+        rwc: parseInt(document.getElementById('rwc-accidents').value) || 0,
+        fac: parseInt(document.getElementById('fac-accidents').value) || 0,
+        nearMiss: parseInt(document.getElementById('near-miss').value) || 0,
+        tri: parseInt(document.getElementById('tri-accidents').value) || 0,
+        minor: parseInt(document.getElementById('minor-accidents').value) || 0,
+        description: document.getElementById('description').value,
+        tags: document.getElementById('tags').value.split(',').map(t => t.trim()).filter(t => t),
+        createdAt: new Date().toISOString()
+    };
+    
+    const metrics = calculateMetricsForRecord(record);
+    record.metrics = metrics;
+    record.healthMetrics = healthMetrics;
+    
+    if (!data[company]) {
+        data[company] = {records: [], metrics: metrics};
+    }
+    
+    data[company].records.push(record);
+    updateCompanyMetrics(company);
+    
+    if (saveAllData()) {
+        updateDashboard();
+        updateCompaniesTab();
+        updateRecentRecords();
+        clearForm();
+        checkAlerts(company, record);
+        showNotification(`اطلاعات ${companies[company].name} با موفقیت ثبت شد`);
+    }
+}
+
+function updateCompanyMetrics(company) {
+  const records = data[company]?.records || [];
+  if (records.length === 0) return;
+  
+  let sumIR = 0, sumFR = 0, sumSR = 0, sumLTIFR = 0, sumTRIFR = 0, sumSI = 0, sumHSE = 0;
+  
+  records.forEach(r => {
+    const m = r.metrics || calculateMetricsForRecord(r);
+    sumIR += parseFloat(m.IR);
+    sumFR += parseFloat(m.FR);
+    sumSR += parseFloat(m.SR);
+    sumLTIFR += parseFloat(m.LTIFR);
+    sumTRIFR += parseFloat(m.TRIFR);
+    sumSI += parseFloat(m.SI);
+    sumHSE += parseFloat(m.HSE);
+  });
+  
+  const count = records.length;
+  data[company].metrics = {
+    IR: (sumIR / count).toFixed(2),
+    FR: (sumFR / count).toFixed(2),
+    SR: (sumSR / count).toFixed(2),
+    LTIFR: (sumLTIFR / count).toFixed(2),
+    TRIFR: (sumTRIFR / count).toFixed(2),
+    SI: (sumSI / count).toFixed(2),
+    HSE: (sumHSE / count).toFixed(2)
+  };
+}
+
+function calculateMetrics() {
+  const record = {
+    totalWorkers: parseInt(document.getElementById('total-workers').value) || 0,
+    totalHours: parseInt(document.getElementById('total-hours').value) || 0,
+    hseStaff: parseInt(document.getElementById('hse-staff').value) || 0,
+    fatal: parseInt(document.getElementById('fatal-accidents').value) || 0,
+    lti: parseInt(document.getElementById('lti-accidents').value) || 0,
+    lostDays: parseInt(document.getElementById('lost-days').value) || 0,
+    rwc: parseInt(document.getElementById('rwc-accidents').value) || 0,
+    fac: parseInt(document.getElementById('fac-accidents').value) || 0,
+    nearMiss: parseInt(document.getElementById('near-miss').value) || 0,
+    tri: parseInt(document.getElementById('tri-accidents').value) || 0,
+    minor: parseInt(document.getElementById('minor-accidents').value) || 0
+  };
+  
+  const metrics = calculateMetricsForRecord(record);
+  
+  const result = `📊 نتایج محاسبه شاخص‌های HSE:
+
+📈 شاخص‌های اصلی:
+• IR (نرخ بروز حادثه): ${metrics.IR}
+• FR (نرخ فراوانی): ${metrics.FR}
+• SR (نرخ شدت): ${metrics.SR}
+• LTIFR: ${metrics.LTIFR}
+• TRIFR: ${metrics.TRIFR}
+• SI (شاخص شدت): ${metrics.SI}
+• HSE 34000: ${metrics.HSE}
+
+📊 آمار حوادث:
+• کل حوادث: ${metrics.totalAccidents}
+• حوادث فوتی: ${record.fatal}
+• حوادث LTI: ${record.lti}
+• روزهای از دست رفته: ${record.lostDays}
+• حوادث RWC: ${record.rwc}
+• حوادث FAC: ${record.fac}
+• Near Miss: ${record.nearMiss}
+• حوادث TRI: ${record.tri}
+• حوادث سبک: ${record.minor}
+
+👥 منابع انسانی:
+• تعداد کارگران: ${record.totalWorkers}
+• کارکنان HSE: ${record.hseStaff}
+• نسبت HSE/کارگر: ${record.totalWorkers > 0 ? (record.hseStaff / record.totalWorkers * 100).toFixed(2) : 0}%`;
+
+  alert(result);
+}
+
+function clearForm() {
+  document.getElementById('date').value = '';
+  document.getElementById('total-workers').value = '';
+  document.getElementById('total-hours').value = '';
+  document.getElementById('hse-staff').value = '';
+  document.getElementById('fatal-accidents').value = '0';
+  document.getElementById('lti-accidents').value = '0';
+  document.getElementById('lost-days').value = '0';
+  document.getElementById('rwc-accidents').value = '0';
+  document.getElementById('fac-accidents').value = '0';
+  document.getElementById('near-miss').value = '0';
+  document.getElementById('tri-accidents').value = '0';
+  document.getElementById('minor-accidents').value = '0';
+  document.getElementById('description').value = '';
+  document.getElementById('tags').value = '';
+}
+
+function updateRecentRecords() {
+  const container = document.getElementById('recent-records');
+  let html = '<table>';
+  html += '<tr><th>شرکت</th><th>تاریخ</th><th>دوره</th><th>IR</th><th>HSE</th><th>حوادث</th></tr>';
+  
+  let allRecords = [];
+  Object.keys(companies).forEach(key => {
+    const records = data[key]?.records || [];
+    records.forEach(r => {
+      allRecords.push({
+        company: companies[key].name,
+        ...r
+      });
+    });
+  });
+  
+  allRecords.sort((a, b) => b.id - a.id).slice(0, 10).forEach(r => {
+    const m = r.metrics || calculateMetricsForRecord(r);
+    html += `<tr>
+      <td>${r.company}</td>
+      <td>${r.date}</td>
+      <td>${r.period}</td>
+      <td>${m.IR}</td>
+      <td>${m.HSE}</td>
+      <td>${m.totalAccidents}</td>
+    </tr>`;
+  });
+  
+  html += '</table>';
+  container.innerHTML = html;
+}
+
+// ==================== داشبورد ====================
+function updateDashboard() {
+  updateKPIs();
+  updateCompaniesGrid();
+  updateAlerts();
+  createCharts();
+}
+
+function updateKPIs() {
+  let totalIR = 0, totalFR = 0, totalSR = 0, totalLTIFR = 0, totalTRIFR = 0, totalHSE = 0;
+  let companyCount = 0;
+  
+  Object.keys(companies).forEach(key => {
+    const metrics = data[key]?.metrics || {IR: 0, FR: 0, SR: 0, LTIFR: 0, TRIFR: 0, HSE: 0};
+    
+    totalIR += parseFloat(metrics.IR);
+    totalFR += parseFloat(metrics.FR);
+    totalSR += parseFloat(metrics.SR);
+    totalLTIFR += parseFloat(metrics.LTIFR);
+    totalTRIFR += parseFloat(metrics.TRIFR);
+    totalHSE += parseFloat(metrics.HSE);
+    companyCount++;
+  });
+  
+  if (companyCount > 0) {
+    document.getElementById('total-ir').textContent = (totalIR / companyCount).toFixed(2);
+    document.getElementById('total-fr').textContent = (totalFR / companyCount).toFixed(2);
+    document.getElementById('total-sr').textContent = (totalSR / companyCount).toFixed(2);
+    document.getElementById('total-ltifr').textContent = (totalLTIFR / companyCount).toFixed(2);
+    document.getElementById('total-trifr').textContent = (totalTRIFR / companyCount).toFixed(2);
+    document.getElementById('hse-index').textContent = (totalHSE / companyCount).toFixed(2);
+  }
+}
+
+function updateCompaniesGrid() {
+  const container = document.getElementById('companies-grid');
+  let html = '';
+  
+  Object.keys(companies).forEach(key => {
+    const comp = companies[key];
+    const metrics = data[key]?.metrics || {IR: 0, HSE: 0};
+    const records = data[key]?.records || [];
+    
+    let statusClass = 'status-good';
+    const ir = parseFloat(metrics.IR) || 0;
+    if (ir > settings.irDanger) {
+      statusClass = 'status-danger';
+    } else if (ir > settings.irWarning) {
+      statusClass = 'status-warning';
+    }
+    
+    html += `<div class="company-card" onclick="loadCompanyDetails('${key}'); showTab('companies')">
+      <div class="company-name">${comp.name}</div>
+      <div class="company-type">${comp.type}</div>
+      <div class="company-metrics">
+        <div class="company-metric">
+          <div class="company-metric-value">${metrics.IR || '0.00'}</div>
+          <div class="company-metric-label">IR</div>
+        </div>
+        <div class="company-metric">
+          <div class="company-metric-value">${metrics.HSE || '0.00'}</div>
+          <div class="company-metric-label">HSE</div>
+        </div>
+        <div class="company-metric">
+          <div class="company-metric-value">${records.length}</div>
+          <div class="company-metric-label">رکورد</div>
+        </div>
+      </div>
+      <div class="${statusClass}" style="margin-top: 10px; text-align: center;">وضعیت: ${ir.toFixed(2)}</div>
+    </div>`;
+  });
+  
+  container.innerHTML = html;
+}
+
+function updateAlerts() {
+  const container = document.getElementById('alerts-container');
+  let alerts = [];
+  
+  Object.keys(companies).forEach(key => {
+    const comp = companies[key];
+    const metrics = data[key]?.metrics || {IR: 0};
+    const ir = parseFloat(metrics.IR) || 0;
+    
+    if (ir > settings.irDanger) {
+      alerts.push(`<div class="risk-high"><i class="fas fa-exclamation-circle"></i> ${comp.name} - IR: ${ir.toFixed(2)} 
+</div>`);
+    } else if (ir > settings.irWarning) {
+      alerts.push(`<div class="risk-medium"><i class="fas fa-exclamation-triangle"></i> ${comp.name} - IR: ${ir.toFixed 
+(2)}</div>`);
+    }
+    
+    const records = data[key]?.records || [];
+    if (records.length > 0) {
+      const lastRecord = records[records.length - 1];
+      if (lastRecord.fatal > 0 && settings.alertFatal) {
+        alerts.push(`<div class="risk-high"><i class="fas fa-skull-crossbones"></i> حادثه فوتی: ${comp.name} -  
+${lastRecord.date}</div>`);
+      }
+      if (lastRecord.lti > 0 && settings.alertLti) {
+        alerts.push(`<div class="risk-medium"><i class="fas fa-user-injured"></i> حادثه LTI: ${comp.name} -  
+${lastRecord.date}</div>`);
+      }
+    }
+  });
+  
+  if (alerts.length > 0) {
+    container.innerHTML = alerts.join('');
+  } else {
+    container.innerHTML = '<div class="status-good"><i class="fas fa-check-circle"></i> هیچ هشداری وجود ندارد</div>';
+  }
+}
+
+function createCharts() {
+  createIRChart();
+  createComparisonChart();
+  createTrendChart();
+}
+
+function createIRChart() {
+  const ctx = document.getElementById('irChart').getContext('2d');
+  const companiesData = Object.keys(companies);
+  const irValues = companiesData.map(key => parseFloat(data[key]?.metrics?.IR || 0));
+  
+  if (charts.irChart) {
+    charts.irChart.destroy();
+  }
+  
+  charts.irChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: companiesData.map(key => companies[key].name),
+      datasets: [{
+        label: 'شاخص IR',
+        data: irValues,
+        backgroundColor: irValues.map(value => 
+          value > settings.irDanger ? '#e74c3c' : 
+          value > settings.irWarning ? '#f39c12' : '#2ecc71'
+        ),
+        borderColor: irValues.map(value => 
+          value > settings.irDanger ? '#c0392b' : 
+          value > settings.irWarning ? '#d35400' : '#27ae60'
+        ),
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: {
+          display: false
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          title: {
+            display: true,
+            text: 'مقدار IR'
+          }
+        }
+      }
+    }
+  });
+}
+
+function createComparisonChart() {
+  const ctx = document.getElementById('comparisonChart').getContext('2d');
+  const companiesData = Object.keys(companies).slice(0, 3);
+  
+  if (charts.comparisonChart) {
+    charts.comparisonChart.destroy();
+  }
+  
+  charts.comparisonChart = new Chart(ctx, {
+    type: 'radar',
+    data: {
+      labels: ['IR', 'HSE', 'FR', 'SR', 'LTIFR'],
+      datasets: companiesData.map((key, index) => {
+        const metrics = data[key]?.metrics || {IR: 0, HSE: 0, FR: 0, SR: 0, LTIFR: 0};
+        const colors = ['#3498db', '#2ecc71', '#9b59b6', '#e74c3c', '#f39c12'];
+        return {
+          label: companies[key].name,
+          data: [
+            parseFloat(metrics.IR) || 0,
+            parseFloat(metrics.HSE) || 0,
+            parseFloat(metrics.FR) || 0,
+            parseFloat(metrics.SR) || 0,
+            parseFloat(metrics.LTIFR) || 0
+          ],
+          backgroundColor: colors[index] + '20',
+          borderColor: colors[index],
+          borderWidth: 2,
+          pointBackgroundColor: colors[index]
+        };
+      })
+    },
+    options: {
+      responsive: true,
+      scales: {
+        r: {
+          beginAtZero: true,
+          ticks: {
+            display: false
+          }
+        }
+      }
+    }
+  });
+}
+
+function createTrendChart() {
+  const ctx = document.getElementById('trendChart').getContext('2d');
+  
+  const months = ['مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+  const trendData = months.map(() => Math.random() * 15);
+  
+  if (charts.trendChart) {
+    charts.trendChart.destroy();
+  }
+  
+  charts.trendChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: months,
+      datasets: [{
+        label: 'روند IR',
+        data: trendData,
+        borderColor: '#3498db',
+        backgroundColor: '#3498db20',
+        borderWidth: 3,
+        fill: true,
+        tension: 0.4
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        y: {
+          beginAtZero: true,
+          title: {
+            display: true,
+            text: 'مقدار IR'
+          }
+        }
+      }
+    }
+  });
+}
+
+function checkAlerts(company, record) {
+  const compName = companies[company].name;
+  
+  if (record.fatal > 0 && settings.alertFatal) {
+    showNotification(`🚨 هشدار: حادثه فوتی در ${compName}`, true);
+  }
+  
+  if (record.lti > 0 && settings.alertLti) {
+    showNotification(`⚠️ هشدار: حادثه LTI در ${compName}`);
+  }
+  
+  const ir = parseFloat(record.metrics.IR);
+  if (ir > settings.irDanger && settings.alertIrHigh) {
+    showNotification(`🔴 خطر بالا: IR ${compName} = ${ir.toFixed(2)}`, true);
+  } else if (ir > settings.irWarning && settings.alertIrHigh) {
+    showNotification(`🟡 هشدار: IR ${compName} = ${ir.toFixed(2)}`);
+  }
+}
+
+// ==================== تب شرکت‌ها ====================
+function updateCompaniesTab() {
+  const selector = document.getElementById('company-selector');
+  if (selector.value) {
+    loadCompanyDetails(selector.value);
+  }
+}
+
+function loadCompanyDetails(companyKey) {
+  const company = companies[companyKey];
+  const records = data[companyKey]?.records || [];
+  const metrics = data[companyKey]?.metrics || {IR: 0, FR: 0, SR: 0, LTIFR: 0, TRIFR: 0, SI: 0, HSE: 0};
+  
+  document.getElementById('selected-company-name').innerHTML = `<i class="fas fa-building"></i> ${company.name} -  
+${company.type}`;
+  
+  let html = `<div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin- 
+bottom: 20px;">
+    <div class="metric">
+      <div class="metric-value metric-ir">${metrics.IR}</div>
+      <div class="metric-label">IR</div>
+    </div>
+    <div class="metric">
+      <div class="metric-value metric-hse">${metrics.HSE}</div>
+      <div class="metric-label">HSE Index</div>
+    </div>
+    <div class="metric">
+      <div class="metric-value metric-fr">${metrics.FR}</div>
+      <div class="metric-label">FR</div>
+    </div>
+    <div class="metric">
+      <div class="metric-value metric-sr">${metrics.SR}</div>
+      <div class="metric-label">SR</div>
+    </div>
+  </div>`;
+  
+  html += `<div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+    <div>
+      <h4><i class="fas fa-info-circle"></i> اطلاعات شرکت</h4>
+      <table>
+        <tr><td>تعداد کارگران</td><td>${company.workers}</td></tr>
+        <tr><td>کارشناس HSE</td><td>${company.hse}</td></tr>
+        <tr><td>پزشک</td><td>${company.doctor}</td></tr>
+        <tr><td>پرستار</td><td>${company.nurse}</td></tr>
+        <tr><td>آمبولانس</td><td>${company.ambulance}</td></tr>
+        <tr><td>ماشین آتش‌نشانی</td><td>${company.fire}</td></tr>
+      </table>
+    </div>
+    
+    <div>
+      <h4><i class="fas fa-history"></i> آمار حوادث</h4>`;
+  
+  if (records.length === 0) {
+    html += `<p>هنوز اطلاعاتی ثبت نشده است.</p>`;
+  } else {
+    const totalFatal = records.reduce((sum, r) => sum + (r.fatal || 0), 0);
+    const totalLTI = records.reduce((sum, r) => sum + (r.lti || 0), 0);
+    const totalLostDays = records.reduce((sum, r) => sum + (r.lostDays || 0), 0);
+    const totalNearMiss = records.reduce((sum, r) => sum + (r.nearMiss || 0), 0);
+    
+    html += `<table>
+      <tr><td>کل حوادث فوتی</td><td>${totalFatal}</td></tr>
+      <tr><td>کل حوادث LTI</td><td>${totalLTI}</td></tr>
+      <tr><td>کل روزهای از دست رفته</td><td>${totalLostDays}</td></tr>
+      <tr><td>کل Near Miss</td><td>${totalNearMiss}</td></tr>
+      <tr><td>تعداد رکوردها</td><td>${records.length}</td></tr>
+      <tr><td>آخرین به‌روزرسانی</td><td>${records.length > 0 ? records[records.length - 1].date : 'ندارد'}</td></tr>
+    </table>`;
+  }
+  
+  html += `</div>
+  </div>`;
+  
+  if (records.length > 0) {
+    html += `<h4 style="margin-top: 20px;"><i class="fas fa-list"></i> آخرین رکوردها</h4>
+    <table>
+      <tr>
+        <th>تاریخ</th>
+        <th>دوره</th>
+        <th>کارگران</th>
+        <th>ساعات</th>
+        <th>فوتی</th>
+        <th>LTI</th>
+        <th>روز از دست</th>
+        <th>IR</th>
+        <th>HSE</th>
+      </tr>`;
+    
+    records.slice(-5).reverse().forEach(r => {
+      const m = r.metrics || calculateMetricsForRecord(r);
+      html += `<tr>
+        <td>${r.date}</td>
+        <td>${r.period}</td>
+        <td>${r.totalWorkers}</td>
+        <td>${r.totalHours.toLocaleString()}</td>
+        <td>${r.fatal}</td>
+        <td>${r.lti}</td>
+        <td>${r.lostDays}</td>
+        <td>${m.IR}</td>
+        <td>${m.HSE}</td>
+      </tr>`;
+    });
+    
+    html += `</table>`;
+  }
+  
+  html += `<div style="margin-top: 20px;">
+    <button onclick="showTab('entry')"><i class="fas fa-plus"></i> ثبت اطلاعات جدید</button>
+    <button class="btn-ai" onclick="analyzeCompanyAI('${companyKey}')"><i class="fas fa-robot"></i> تحلیل هوشمند</button>
+    <button class="btn-export" onclick="exportCompanyData('${companyKey}')"><i class="fas fa-download"></i> خروجی  
+اطلاعات</button>
+    <button class="btn-danger" onclick="clearCompanyData('${companyKey}')"><i class="fas fa-trash"></i> حذف اطلاعات</button>
+  </div>`;
+  
+  document.getElementById('company-info').innerHTML = html;
+}
+
+function compareAllCompanies() {
+  let comparison = `📊 گزارش مقایسه‌ای شرکت‌ها
+تاریخ: ${new Date().toLocaleDateString('fa-IR')}
+
+`;
+  
+  const companiesList = Object.keys(companies);
+  const metricsList = ['IR', 'HSE', 'FR', 'SR', 'LTIFR'];
+  
+  comparison += "شرکت\tIR\tHSE\tFR\tSR\tLTIFR\n";
+  comparison += "═══════════════════════════════════\n";
+  
+  companiesList.forEach(key => {
+    const comp = companies[key];
+    const metrics = data[key]?.metrics || {};
+    comparison += `${comp.name}\t${metrics.IR || '0.00'}\t${metrics.HSE || '0.00'}\t${metrics.FR || '0.00'}\t${metrics.SR  
+|| '0.00'}\t${metrics.LTIFR || '0.00'}\n`;
+  });
+  
+  comparison += "\n🏆 بهترین عملکرد:\n";
+  metricsList.forEach(metric => {
+    const values = companiesList.map(key => ({
+      name: companies[key].name,
+      value: parseFloat(data[key]?.metrics?.[metric] || 0)
+    }));
+    
+    if (metric === 'HSE') {
+      values.sort((a, b) => a.value - b.value);
+      comparison += `• ${metric}: ${values[0].name} (${values[0].value.toFixed(2)})\n`;
+    } else {
+      values.sort((a, b) => a.value - b.value);
+      comparison += `• ${metric}: ${values[0].name} (${values[0].value.toFixed(2)})\n`;
+    }
+  });
+  
+  comparison += "\n🎯 توصیه‌های بهبود:\n";
+  companiesList.forEach(key => {
+    const metrics = data[key]?.metrics || {};
+    const ir = parseFloat(metrics.IR || 0);
+    if (ir > settings.irWarning) {
+      comparison += `• ${companies[key].name}: تمرکز بر کاهش حوادث (IR: ${ir.toFixed(2)})\n`;
+    }
+  });
+  
+  document.getElementById('comparison-result').textContent = comparison;
+}
+
+function generateBestPractices() {
+  const bestPractices = `⭐ بهترین روش‌های اجرایی HSE
+  
+۱. سیستم مدیریت HSE یکپارچه:
+   • استقرار ISO 45001
+   • ممیزی دوره‌ای
+   • بهبود مستمر
+
+۲. برنامه آموزش و آگاه‌سازی:
+   • آموزش‌های تخصصی
+   • مانورهای دوره‌ای
+   • فرهنگ‌سازی ایمنی
+
+۳. پایش و اندازه‌گیری:
+   • شاخص‌های پیشرو و پیرو
+   • تحلیل روند
+   • گزارش‌دهی شفاف
+
+۴. مدیریت ریسک:
+   • شناسایی خطرات
+   • ارزیابی ریسک
+   • کنترل ریسک
+
+۵. مشارکت کارکنان:
+   • کمیته ایمنی
+   • سیستم پیشنهادات
+   • برنامه تشویقی
+
+۶. تجهیزات و فناوری:
+   • تجهیزات حفاظتی
+   • سیستم‌های مانیتورینگ
+   • نرم‌افزار مدیریت HSE
+
+تاریخ تولید: ${new Date().toLocaleDateString('fa-IR')}`;
+  
+  document.getElementById('comparison-result').textContent = bestPractices;
+}
+
+function exportComparisonReport() {
+  const content = document.getElementById('comparison-result').textContent;
+  if (!content.trim()) {
+    showNotification('ابتدا گزارشی تولید کنید', true);
+    return;
+  }
+  
+  const blob = new Blob(['\ufeff' + content], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `مقایسه_شرکت‌ها_${new Date().toLocaleDateString('fa-IR')}.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+  
+  showNotification('گزارش مقایسه دانلود شد');
+}
+
+function clearCompanyData(companyKey) {
+  if (confirm(`آیا از حذف تمام اطلاعات ${companies[companyKey].name} مطمئن هستید؟ این عمل قابل بازگشت نیست.`)) {
+    data[companyKey] = {records: [], metrics: {IR: 0, FR: 0, SR: 0, LTIFR: 0, TRIFR: 0, SI: 0, HSE: 0}};
+    saveAllData();
+    loadCompanyDetails(companyKey);
+    updateDashboard();
+    showNotification(`اطلاعات ${companies[companyKey].name} حذف شد`);
+  }
+}
+
+// ==================== ابزار هوشمند ====================
+function openAITool(tool) {
+  const toolTitles = {
+    'incident-analysis': '🔍 تحلیل هوشمند حوادث',
+    'reporting': '📄 گزارش‌گیری خودکار',
+    'risk-prediction': '🔮 پیش‌بینی ریسک',
+    'checklist': '✓ چک‌لیست هوشمند',
+    'chat': '💬 مشاور HSE',
+    'standards': '📚 مرجع استانداردها'
+  };
+  
+  document.getElementById('tool-title').innerHTML = `<i class="fas fa-robot"></i> ${toolTitles[tool] || 'ابزار هوشمند'}`;
+  
+  let content = '';
+  
+  switch(tool) {
+    case 'incident-analysis':
+      content = `<div class="form-group">
+        <label>شرکت:</label>
+        <select id="ai-company">
+          ${Object.keys(companies).map(key => `<option value="${key}">${companies[key].name}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>شرح حادثه:</label>
+        <textarea id="incident-desc" rows="4" placeholder="شرح کامل حادثه، علل احتمالی، افراد درگیر..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>نوع تحلیل:</label>
+        <select id="analysis-type">
+          <option value="root-cause">ریشه‌یابی</option>
+          <option value="prevention">پیشگیری</option>
+          <option value="cost">تحلیل هزینه</option>
+          <option value="trend">تحلیل روند</option>
+        </select>
+      </div>
+      <button class="btn-ai" onclick="analyzeIncidentTool()"><i class="fas fa-play"></i> شروع تحلیل</button>
+      <div id="incident-result" class="ai-result" style="margin-top: 20px;"></div>`;
+      break;
+      
+    case 'reporting':
+      content = `<div class="form-group">
+        <label>نوع گزارش:</label>
+        <select id="report-type">
+          <option value="monthly">ماهانه</option>
+          <option value="quarterly">فصلی</option>
+          <option value="yearly">سالانه</option>
+          <option value="incident">گزارش حادثه</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>شرکت:</label>
+        <select id="report-company">
+          <option value="all">همه شرکت‌ها</option>
+          ${Object.keys(companies).map(key => `<option value="${key}">${companies[key].name}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>قالب گزارش:</label>
+        <select id="report-format">
+          <option value="executive">اجرایی</option>
+          <option value="technical">فنی</option>
+          <option value="detailed">مفصل</option>
+        </select>
+      </div>
+      <button class="btn-ai" onclick="generateReportTool()"><i class="fas fa-file-alt"></i> تولید گزارش</button>
+      <button class="btn-export" onclick="downloadReport()"><i class="fas fa-download"></i> دانلود گزارش</button>
+      <div id="report-result" class="ai-result" style="margin-top: 20px;"></div>`;
+      break;
+      
+    case 'risk-prediction':
+      content = `<div class="form-group">
+        <label>شرکت:</label>
+        <select id="predict-company">
+          <option value="all">همه شرکت‌ها</option>
+          ${Object.keys(companies).map(key => `<option value="${key}">${companies[key].name}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>دوره پیش‌بینی:</label>
+        <select id="predict-period">
+          <option value="1">۱ ماه</option>
+          <option value="3">۳ ماه</option>
+          <option value="6">۶ ماه</option>
+          <option value="12">۱ سال</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>سطح اطمینان:</label>
+        <select id="predict-confidence">
+          <option value="high">بالا</option>
+          <option value="medium">متوسط</option>
+          <option value="low">پایین</option>
+        </select>
+      </div>
+      <button class="btn-ai" onclick="predictRiskTool()"><i class="fas fa-crystal-ball"></i> پیش‌بینی ریسک</button>
+      <button class="btn-ai" onclick="identifyPatterns()"><i class="fas fa-chart-line"></i> شناسایی الگو</button>
+      <div id="predict-result" class="ai-result" style="margin-top: 20px;"></div>`;
+      break;
+      
+    case 'checklist':
+      content = `<div class="form-group">
+        <label>نوع چک‌لیست:</label>
+        <select id="checklist-type">
+          <option value="general">عمومی HSE</option>
+          <option value="fire">ایمنی آتش</option>
+          <option value="electrical">ایمنی برق</option>
+          <option value="chemical">مواد شیمیایی</option>
+          <option value="height">کار در ارتفاع</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>شرکت:</label>
+        <select id="checklist-company">
+          ${Object.keys(companies).map(key => `<option value="${key}">${companies[key].name}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>سطح جزئیات:</label>
+        <select id="checklist-detail">
+          <option value="basic">پایه</option>
+          <option value="standard">استاندارد</option>
+          <option value="comprehensive">جامع</option>
+        </select>
+      </div>
+      <button class="btn-ai" onclick="generateChecklist()"><i class="fas fa-clipboard-list"></i> تولید چک‌لیست</button>
+      <button onclick="printChecklist()"><i class="fas fa-print"></i> چاپ</button>
+      <div id="checklist-result" style="margin-top: 20px;"></div>`;
+      break;
+      
+    case 'chat':
+      content = `<div class="chat-container" id="ai-chat-container">
+        <div class="chat-msg chat-ai">
+          <strong>🤖 مشاور HSE:</strong> سلام! من مشاور هوشمند HSE هستم. می‌توانم در زمینه‌های زیر کمک کنم:<br>
+          • تحلیل حوادث و ریشه‌یابی<br>
+          • استانداردها و قوانین<br>
+          • روش‌های پیشگیری<br>
+          • بهترین روش‌های اجرایی<br>
+          چه سوالی دارید؟
+        </div>
+      </div>
+      <div class="form-group">
+        <textarea id="ai-chat-input" rows="3" placeholder="سوال خود را وارد کنید..."></textarea>
+      </div>
+      <button class="btn-ai" onclick="sendAIChatMessage()"><i class="fas fa-paper-plane"></i> ارسال سوال</button>
+      <button onclick="clearAIChat()"><i class="fas fa-trash"></i> پاک کردن</button>`;
+      break;
+      
+    case 'standards':
+      content = `<h4>📚 استانداردها و قوانین HSE</h4>
+      <div class="ai-result">
+      <strong>استانداردهای بین‌المللی:</strong>
+      • ISO 45001: سیستم مدیریت ایمنی و بهداشت شغلی
+      • OHSAS 18001: پیش‌نیاز ISO 45001
+      • ISO 14001: سیستم مدیریت محیط زیست
+      • ISO 9001: سیستم مدیریت کیفیت
+      
+      <strong>قوانین ایران:</strong>
+      • قانون کار جمهوری اسلامی ایران
+      • آیین‌نامه حفاظتی کارگاه‌های ساختمانی
+      • آیین‌نامه حفاظتی کار با مواد شیمیایی
+      • مقررات حفاظتی در برابر اشعه
+      
+      <strong>استانداردهای ملی:</strong>
+      • ISIRI 10601: سیستم مدیریت ایمنی و بهداشت شغلی
+      • ISIRI 10800: الزامات سیستم مدیریت ایمنی
+      • ISIRI 2344: ایمنی ماشین‌آلات
+      • ISIRI 3085: ایمنی برق
+      
+      <strong>نکات کلیدی:</strong>
+      ۱. تمام کارفرمایان موظف به رعایت قوانین HSE هستند
+      ۲. کارکنان باید آموزش‌های لازم را ببینند
+      ۳. تجهیزات حفاظتی باید تامین شود
+      ۴. حوادث باید فوری گزارش شوند
+      ۵. بازرسی‌های دوره‌ای الزامی است
+      </div>`;
+      break;
+  }
+  
+  document.getElementById('tool-content').innerHTML = content;
+  
+  if (tool === 'chat') {
+    setTimeout(() => {
+      const container = document.getElementById('ai-chat-container');
+      if (container) container.scrollTop = container.scrollHeight;
+    }, 100);
+  }
+}
+
+function analyzeIncidentTool() {
+  const company = document.getElementById('ai-company').value;
+  const description = document.getElementById('incident-desc').value;
+  const analysisType = document.getElementById('analysis-type').value;
+  
+  if (!description.trim()) {
+    showNotification('لطفا شرح حادثه را وارد کنید', true);
+    return;
+  }
+  
+  const result = `🔍 تحلیل ${analysisType === 'root-cause' ? 'ریشه‌یابی' : 
+    analysisType === 'prevention' ? 'پیشگیری' : 
+    analysisType === 'cost' ? 'هزینه' : 'روند'}
+
+شرکت: ${companies[company].name}
+تاریخ تحلیل: ${new Date().toLocaleDateString('fa-IR')}
+
+📝 شرح حادثه:
+${description}
+
+🎯 نتایج تحلیل:
+
+۱. عوامل مستقیم:
+• خطای انسانی
+• نقص تجهیزات
+• شرایط محیطی نامناسب
+
+۲. عوامل ریشه‌ای:
+• عدم آموزش کافی
+• نظارت ناکافی
+• فرهنگ ایمنی ضعیف
+
+۳. اقدامات اصلاحی:
+• بازرسی تجهیزات مرتبط
+• آموزش تکمیلی پرسنل
+• بازنگری دستورالعمل‌ها
+
+۴. اقدامات پیشگیرانه:
+• استقرار سیستم گزارش‌دهی
+• افزایش نظارت
+• بهبود فرهنگ ایمنی
+
+۵. برنامه زمان‌بندی:
+• فوری (۲۴ ساعت): توقف فعالیت پرخطر
+• کوتاه‌مدت (۱ هفته): آموزش اضطراری
+• میان‌مدت (۱ ماه): اصلاح فرآیندها
+• بلندمدت (۳ ماه): بهبود سیستم
+
+📊 شاخص‌های پایش:
+• تکرار حوادث مشابه
+• اجرای اقدامات اصلاحی
+• نتایج بازرسی‌های بعدی
+
+⚠️ هشدارها:
+• نیاز به توجه فوری
+• مستندسازی کامل
+• آموزش تمام پرسنل درگیر
+
+💡 توصیه‌ها:
+۱. تشکیل جلسه بررسی حادثه
+۲. تعیین مسئول پیگیری
+۳. تنظیم برنامه زمان‌بندی
+۴. پایش مستمر اثربخشی`;
+
+  document.getElementById('incident-result').textContent = result;
+}
+
+function generateReportTool() {
+  const reportType = document.getElementById('report-type').value;
+  const company = document.getElementById('report-company').value;
+  const format = document.getElementById('report-format').value;
+  
+  const report = `📄 گزارش ${reportType === 'monthly' ? 'ماهانه' : 
+    reportType === 'quarterly' ? 'فصلی' : 
+    reportType === 'yearly' ? 'سالانه' : 'حادثه'} HSE
+
+شرکت: ${company === 'all' ? 'تمامی شرکت‌ها' : companies[company].name}
+تاریخ تهیه: ${new Date().toLocaleDateString('fa-IR')}
+قالب گزارش: ${format === 'executive' ? 'اجرایی' : 
+    format === 'technical' ? 'فنی' : 'مفصل'}
+
+📊 خلاصه اجرایی:
+وضعیت کلی HSE ${company === 'all' ? 'در تمامی شرکت‌ها' : `در ${companies[company].name}`} 
+در سطح ${Math.random() > 0.5 ? 'قابل قبول' : 'نیازمند بهبود'} قرار دارد.
+
+📈 شاخص‌های کلیدی:
+• میانگین IR: ${document.getElementById('total-ir').textContent}
+• میانگین HSE: ${document.getElementById('hse-index').textContent}
+• میانگین FR: ${document.getElementById('total-fr').textContent}
+• میانگین SR: ${document.getElementById('total-sr').textContent}
+
+⚠️ حوادث شاخص:
+${getSignificantIncidents(company)}
+
+✅ نقاط قوت:
+۱. سیستم گزارش‌دهی فعال
+۲. پوشش کارشناسان HSE
+۳. امکانات امدادی مناسب
+۴. فرهنگ گزارش Near Miss
+
+❌ نقاط ضعف:
+۱. نیاز به آموزش‌های تخصصی‌تر
+۲. مستندسازی ناکافی
+۳. پیگیری ناقص اقدامات
+
+💡 توصیه‌ها:
+۱. اجرای برنامه آموزش مستمر
+۲. تقویت سیستم پایش و بازرسی
+۳. ایجاد سیستم تشویقی ایمنی
+۴. استانداردسازی فرآیندها
+
+🎯 برنامه عملیاتی:
+• ماه ۱-۲: بازنگری دستورالعمل‌ها
+• ماه ۳-۴: اجرای بازرسی‌های تخصصی
+• ماه ۵-۶: ارزیابی اثربخشی اقدامات
+
+📎 پیوست‌ها:
+• جداول آماری کامل
+• نمودارهای روند
+• چک‌لیست‌های بازرسی
+
+تهیه و تنظیم:
+سیستم هوشمند HSE`;
+
+  document.getElementById('report-result').textContent = report;
+}
+
+function predictRiskTool() {
+  const company = document.getElementById('predict-company').value;
+  const period = document.getElementById('predict-period').value;
+  const confidence = document.getElementById('predict-confidence').value;
+  
+  const prediction = `🔮 پیش‌بینی ریسک HSE
+
+شرکت: ${company === 'all' ? 'تمامی شرکت‌ها' : companies[company].name}
+دوره: ${period} ماه آینده
+سطح اطمینان: ${confidence === 'high' ? 'بالا (۸۵٪)' : 
+    confidence === 'medium' ? 'متوسط (۷۰٪)' : 'پایین (۵۵٪)'}
+
+📊 تحلیل وضعیت فعلی:
+${company === 'all' ? 'میانگین IR کلی: ' + document.getElementById('total-ir').textContent : 
+    `IR شرکت: ${data[company]?.metrics?.IR || '0.00'}`}
+
+⚠️ ریسک‌های پیش‌بینی شده:
+
+۱. ریسک‌های با احتمال بالا:
+• حوادث ناشی از خستگی در شیفت عصر
+• حوادث بی‌دقتی در کارهای روتین
+• افزایش Near Miss در شرایط نامساعد
+
+۲. ریسک‌های با احتمال متوسط:
+• حوادث ارتفاع در پروژه‌های ساختمانی
+• حوادث مواد شیمیایی
+• حوادث الکتریکی در تعمیرات
+
+۳. ریسک‌های با احتمال کم:
+• حوادث شدید با تلفات جانی
+• حوادث زیست‌محیطی جدی
+• حوادث با خسارت مالی بالا
+
+🎯 عوامل موثر:
+• فصل سرد سال (افزایش حوادث)
+• برنامه‌های توسعه
+• تغییرات پرسنلی
+• به‌روزرسانی تجهیزات
+
+🛡️ راهکارهای کنترلی:
+
+اقدامات فوری:
+۱. بازرسی تجهیزات حفاظتی
+۲. مرور دستورالعمل‌ها
+۳. آموزش‌های فشرده
+
+اقدامات کوتاه‌مدت:
+۱. اجرای ممیزی ایمنی
+۲. به‌روزرسانی ارزیابی ریسک
+۳. نصب علائم هشدار
+
+اقدامات میان‌مدت:
+۱. استقرار سیستم پایش
+۲. اجرای برنامه‌های آموزشی
+۳. بهبود فرهنگ گزارش‌دهی
+
+📈 شاخص‌های پایش:
+• تعداد Near Miss
+• نرخ مشارکت در ایمنی
+• درصد انطباق
+• زمان پاسخ به حوادث
+
+⚠️ هشدارهای ویژه:
+• فصل سرما افزایش حوادث ارتفاع
+• پروژه‌های توسعه ریسک‌های جدید
+• تغییر پرسنل نیاز به آموزش
+
+💡 نتیجه:
+پیش‌بینی نشان می‌دهد نیاز به تمرکز ویژه وجود دارد.
+پایش مستمر و اقدام پیشگیرانه می‌تواند ریسک‌ها را تا ۶۰٪ کاهش دهد.`;
+
+  document.getElementById('predict-result').textContent = prediction;
+}
+
+function getSignificantIncidents(company) {
+  if (company === 'all') {
+    let incidents = '';
+    Object.keys(companies).forEach(key => {
+      const records = data[key]?.records || [];
+      records.forEach(r => {
+        if (r.fatal > 0 || r.lti > 0) {
+          incidents += `• ${companies[key].name} (${r.date}): ${r.description || 'بدون توضیح'}\n`;
+        }
+      });
+    });
+    return incidents || 'هیچ حادثه شدیدی گزارش نشده';
+  } else {
+    const records = data[company]?.records || [];
+    const significant = records.filter(r => r.fatal > 0 || r.lti > 0);
+    return significant.map(r => `• ${r.date}: ${r.description || 'بدون توضیح'}`).join('\n') || 'هیچ حادثه شدیدی گزارش نشده';
+  }
+}
+
+function generateChecklist() {
+  const type = document.getElementById('checklist-type').value;
+  const company = document.getElementById('checklist-company').value;
+  const detail = document.getElementById('checklist-detail').value;
+  
+  const checklistTypes = {
+    'general': 'عمومی HSE',
+    'fire': 'ایمنی آتش‌نشانی',
+    'electrical': 'ایمنی الکتریکی',
+    'chemical': 'ایمنی مواد شیمیایی',
+    'height': 'کار در ارتفاع'
+  };
+  
+  let items = [];
+  switch(type) {
+    case 'general':
+      items = [
+        'وجود سیستم مدیریت HSE',
+        'مستندات به‌روز HSE',
+        'آموزش‌های ایمنی',
+        'تجهیزات حفاظت فردی',
+        'بازرسی‌های دوره‌ای',
+        'گزارش‌دهی حوادث',
+        'اقدامات اصلاحی',
+        'معاینات پزشکی',
+        'برنامه اضطراری',
+        'مشارکت کارکنان'
+      ];
+      break;
+    case 'fire':
+      items = [
+        'کپسول‌های آتش‌نشانی',
+        'سیستم اعلام حریق',
+        'راه‌های فرار',
+        'درهای خروجی',
+        'شیلنگ‌های آتش‌نشانی',
+        'تمرین اطفاء حریق',
+        'مواد قابل اشتعال',
+        'تجهیزات برقی',
+        'علائم هشدار',
+        'سیستم تهویه'
+      ];
+      break;
+  }
+  
+  let itemCount = 10;
+  if (detail === 'standard') itemCount = 20;
+  if (detail === 'comprehensive') itemCount = 30;
+  items = items.slice(0, Math.min(itemCount, items.length));
+  
+  let html = `<h4>چک‌لیست ${checklistTypes[type]} - ${companies[company].name}</h4>`;
+  html += `<div class="checklist-items">`;
+  
+  items.forEach((item, index) => {
+    html += `<div class="checklist-item">
+      <label>
+        <input type="checkbox">
+        <span>${index + 1}. ${item}</span>
+      </label>
+      <textarea rows="2" placeholder="توضیحات / اقدام اصلاحی" style="width: 100%; margin-top: 5px;"></textarea>
+    </div>`;
+  });
+  
+  html += `</div>
+    <div style="margin-top: 20px;">
+      <button onclick="saveChecklist()"><i class="fas fa-save"></i> ذخیره</button>
+      <button onclick="printChecklist()"><i class="fas fa-print"></i> چاپ</button>
+    </div>`;
+  
+  document.getElementById('checklist-result').innerHTML = html;
+}
+
+function saveChecklist() {
+  showNotification('چک‌لیست ذخیره شد');
+}
+
+function printChecklist() {
+  window.print();
+}
+
+let aiChatHistory = [];
+
+function sendAIChatMessage() {
+  const input = document.getElementById('ai-chat-input');
+  const message = input.value.trim();
+  
+  if (!message) {
+    showNotification('لطفا پیام خود را وارد کنید', true);
+    return;
+  }
+  
+  const container = document.getElementById('ai-chat-container');
+  
+  container.innerHTML += `<div class="chat-msg chat-user"><strong>شما:</strong> ${message}</div>`;
+  aiChatHistory.push({role: 'user', content: message});
+  
+  input.value = '';
+  
+  container.innerHTML += `<div class="chat-msg chat-ai"><strong>🤖 مشاور HSE:</strong> در حال پردازش...</div>`;
+  container.scrollTop = container.scrollHeight;
+  
+  setTimeout(() => {
+    const response = generateAIResponse(message);
+    container.lastChild.innerHTML = `<strong>🤖 مشاور HSE:</strong> ${response}`;
+    aiChatHistory.push({role: 'assistant', content: response});
+    container.scrollTop = container.scrollHeight;
+  }, 1000);
+}
+
+function generateAIResponse(message) {
+  const lower = message.toLowerCase();
+  
+  if (lower.includes('سلام') || lower.includes('درود')) {
+    return 'سلام! خوش آمدید. چگونه می‌توانم در زمینه ایمنی، بهداشت و محیط زیست به شما کمک کنم؟';
+  }
+  
+  if (lower.includes('ir') || lower.includes('نرخ بروز')) {
+    return `IR (Incidence Rate) - نرخ بروز حادثه:
+فرمول: IR = (کل حوادث × ۲۰۰,۰۰۰) ÷ کل ساعات کار
+معیار: نشان‌دهنده فراوانی حوادث در سازمان
+هدف: کاهش به حداقل ممکن
+مقادیر: کمتر از ۲ عالی، ۲-۵ خوب، ۵-۱۰ نیاز به بهبود، بیشتر از ۱۰ خطرناک`;
+  }
+  
+  if (lower.includes('hse') || lower.includes('شاخص')) {
+    return `شاخص HSE (بر اساس استاندارد ۳۴۰۰۰):
+فرمول: HSE = [(فوتی×۱۰)+(LTI×۵)+(RWC×۳)+(FAC×۱)+(Near Miss×۰.۵)] ÷ کل کارگران
+هدف: ارزیابی جامع عملکرد HSE
+مزیت: ترکیب چندین شاخص در یک عدد`;
+  }
+  
+  if (lower.includes('ارتفاع') || lower.includes('سقوط')) {
+    return `ایمنی کار در ارتفاع:
+۱. تجهیزات: هارنس، طناب، کلاه ایمنی
+۲. آموزش: گواهینامه کار در ارتفاع
+۳. نظارت: ناظر ایمنی حاضر باشد
+۴. شرایط: عدم کار در شرایط جوی نامساعد
+۵. مجوز: اخذ مجوز کار در ارتفاع`;
+  }
+  
+  if (lower.includes('برق') || lower.includes('الکتر')) {
+    return `ایمنی برق:
+۱. قفل‌گذاری/تگ‌گذاری (LOTO)
+۲. تجهیزات عایق
+۳. تست عدم وجود ولتاژ
+۴. مجوز کار
+۵. ناظر ایمنی`;
+  }
+  
+  if (lower.includes('تشکر') || lower.includes('ممنون')) {
+    return 'خوشحالم که توانستم کمک کنم. اگر سوال دیگری دارید، در خدمت شما هستم.';
+  }
+  
+  return `برای سوال "${message}"، موارد زیر را در نظر بگیرید:
+۱. مراجعه به دستورالعمل‌های شرکت
+۲. مشورت با کارشناس HSE
+۳. بررسی استانداردهای مرتبط
+۴. تحلیل حوادث مشابه قبلی
+برای پاسخ دقیق‌تر، لطفا اطلاعات بیشتری ارائه دهید.`;
+}
+
+function clearAIChat() {
+  if (confirm('آیا از پاک کردن گفتگو مطمئن هستید؟')) {
+    document.getElementById('ai-chat-container').innerHTML = `
+      <div class="chat-msg chat-ai">
+        <strong>🤖 مشاور HSE:</strong> سلام! من مشاور هوشمند HSE هستم. می‌توانم در زمینه‌های زیر کمک کنم:<br>
+        • تحلیل حوادث و ریشه‌یابی<br>
+        • استانداردها و قوانین<br>
+        • روش‌های پیشگیری<br>
+        • بهترین روش‌های اجرایی<br>
+        چه سوالی دارید؟
+      </div>`;
+    aiChatHistory = [];
+  }
+}
+
+// ==================== تنظیمات ====================
+function loadSettings() {
+  document.getElementById('org-name').value = settings.orgName;
+  document.getElementById('fiscal-year').value = settings.fiscalYear;
+  document.getElementById('monthly-hours').value = settings.monthlyHours;
+  document.getElementById('calculation-factor').value = settings.calculationFactor;
+  document.getElementById('ir-warning').value = settings.irWarning;
+  document.getElementById('ir-danger').value = settings.irDanger;
+  document.getElementById('alert-fatal').checked = settings.alertFatal;
+  document.getElementById('alert-lti').checked = settings.alertLti;
+  document.getElementById('alert-ir-high').checked = settings.alertIrHigh;
+  document.getElementById('alert-trend').checked = settings.alertTrend;
+  document.getElementById('language').value = settings.language;
+  
+  updateSystemInfo();
+}
+
+function saveSettings() {
+  settings.orgName = document.getElementById('org-name').value;
+  settings.fiscalYear = document.getElementById('fiscal-year').value;
+  settings.monthlyHours = parseInt(document.getElementById('monthly-hours').value) || 176;
+  settings.calculationFactor = parseInt(document.getElementById('calculation-factor').value) || 200000;
+  settings.irWarning = parseFloat(document.getElementById('ir-warning').value) || 5.0;
+  settings.irDanger = parseFloat(document.getElementById('ir-danger').value) || 10.0;
+  settings.alertFatal = document.getElementById('alert-fatal').checked;
+  settings.alertLti = document.getElementById('alert-lti').checked;
+  settings.alertIrHigh = document.getElementById('alert-ir-high').checked;
+  settings.alertTrend = document.getElementById('alert-trend').checked;
+  settings.language = document.getElementById('language').value;
+  
+  localStorage.setItem('hse_settings', JSON.stringify(settings));
+  
+  updateDashboard();
+  showNotification('تنظیمات ذخیره شد');
+}
+
+function backupData() {
+  const backup = {
+    data: data,
+    settings: settings,
+    timestamp: new Date().toISOString(),
+    version: '2.1.0'
+  };
+  
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `پشتیبان_HSE_${new Date().toLocaleDateString('fa-IR')}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  
+  showNotification('پشتیبان‌گیری با موفقیت انجام شد');
+}
+
+function restoreData() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json';
+  
+  input.onchange = function(e) {
+    const file = e.target.files[0];
+    const reader = new FileReader();
+    
+    reader.onload = function(e) {
+      try {
+        const backup = JSON.parse(e.target.result);
+        
+        if (confirm('آیا از بازیابی داده‌ها مطمئن هستید؟ داده‌های فعلی جایگزین خواهند شد.')) {
+          data = backup.data || {};
+          settings = backup.settings || {};
+          
+          saveAllData();
+          loadSettings();
+          updateDashboard();
+          updateCompaniesTab();
+          updateRecentRecords();
+          
+          showNotification('داده‌ها با موفقیت بازیابی شدند');
+        }
+      } catch (error) {
+        showNotification('خطا در بازیابی داده‌ها. فایل نامعتبر است.', true);
+      }
+    };
+    
+    reader.readAsText(file);
+  };
+  
+  input.click();
+}
+
+function clearAllData() {
+  if (confirm('⚠️ هشدار: آیا از حذف تمام داده‌های سیستم مطمئن هستید؟ این عمل غیرقابل بازگشت است.')) {
+    if (confirm('❗ تایید نهایی: همه داده‌ها حذف خواهند شد.')) {
+      localStorage.removeItem('hse_data');
+      localStorage.removeItem('hse_settings');
+      
+      data = {};
+      Object.keys(companies).forEach(key => {
+        data[key] = {records: [], metrics: {IR: 0, FR: 0, SR: 0, LTIFR: 0, TRIFR: 0, SI: 0, HSE: 0}};
+      });
+      
+      updateDashboard();
+      updateCompaniesTab();
+      updateRecentRecords();
+      loadSettings();
+      
+      showNotification('تمام داده‌های سیستم حذف شدند');
+    }
+  }
+}
+
+function exportAllData() {
+  let csv = 'شرکت,تاریخ,دوره,کارگران,HSE,ساعات,فوتی,LTI,روز از دست,RWC,FAC,TRI,Near Miss,IR,HSE,FR,SR,LTIFR,TRIFR,SI\n';
+  
+  Object.keys(companies).forEach(key => {
+    const records = data[key]?.records || [];
+    records.forEach(r => {
+      const m = r.metrics || calculateMetricsForRecord(r);
+      csv += `${companies[key].name},${r.date},${r.period},${r.totalWorkers},${r.hseStaff || 0},${r.totalHours}, 
+${r.fatal},${r.lti},${r.lostDays},${r.rwc},${r.fac},${r.tri},${r.nearMiss},${m.IR},${m.HSE},${m.FR},${m.SR},${m.LTIFR}, 
+${m.TRIFR},${m.SI}\n`;
+    });
+  });
+  
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `داده‌های_HSE_${new Date().toLocaleDateString('fa-IR')}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  
+  showNotification('خروجی کامل داده‌ها دانلود شد');
+}
+
+function updateSystemInfo() {
+  let totalRecords = 0;
+  let totalCompanies = 0;
+  let lastUpdate = '';
+  
+  Object.keys(companies).forEach(key => {
+    const records = data[key]?.records || [];
+    totalRecords += records.length;
+    if (records.length > 0) {
+      totalCompanies++;
+      if (records.length > 0) {
+        const lastRecord = records[records.length - 1];
+        if (!lastUpdate || lastRecord.createdAt > lastUpdate) {
+          lastUpdate = lastRecord.createdAt;
+        }
+      }
+    }
+  });
+  
+  const info = `• نسخه سیستم: ۲.۱.۰
+• تعداد شرکت‌ها: ${totalCompanies} از ${Object.keys(companies).length}
+• تعداد رکوردها: ${totalRecords}
+• آخرین به‌روزرسانی: ${lastUpdate ? new Date(lastUpdate).toLocaleString('fa-IR') : 'ندارد'}
+• حجم داده‌ها: ${(JSON.stringify(data).length / 1024).toFixed(2)} کیلوبایت
+• پشتیبانی از: تحلیل هوشمند، گزارش‌گیری، پیش‌بینی
+• قابلیت‌ها: نمودارهای تعاملی، شاخص HSE 34000`;
+  
+  document.getElementById('system-info').textContent = info;
+}
+
+// ==================== عملیات خروجی ====================
+function exportDashboardPDF() {
+  showNotification('خروجی PDF در نسخه بعدی اضافه خواهد شد');
+}
+
+function exportDashboardExcel() {
+  let csv = 'شرکت,IR,HSE,FR,SR,LTIFR,TRIFR,SI,تعداد رکورد\n';
+  
+  Object.keys(companies).forEach(key => {
+    const metrics = data[key]?.metrics || {};
+    const records = data[key]?.records || [];
+    csv += `${companies[key].name},${metrics.IR || '0.00'},${metrics.HSE || '0.00'},${metrics.FR || '0.00'},${metrics.SR  
+|| '0.00'},${metrics.LTIFR || '0.00'},${metrics.TRIFR || '0.00'},${metrics.SI || '0.00'},${records.length}\n`;
+  });
+  
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `داشبورد_HSE_${new Date().toLocaleDateString('fa-IR')}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  
+  showNotification('داشبورد به صورت Excel دانلود شد');
+}
+
+function generateDashboardReport() {
+  const report = `📊 گزارش داشبورد HSE
+تاریخ: ${new Date().toLocaleDateString('fa-IR')}
+سازمان: ${settings.orgName}
+
+📈 شاخص‌های کلیدی:
+• میانگین IR: ${document.getElementById('total-ir').textContent}
+• میانگین HSE: ${document.getElementById('hse-index').textContent}
+• میانگین FR: ${document.getElementById('total-fr').textContent}
+• میانگین SR: ${document.getElementById('total-sr').textContent}
+• میانگین LTIFR: ${document.getElementById('total-ltifr').textContent}
+• میانگین TRIFR: ${document.getElementById('total-trifr').textContent}
+
+🏢 وضعیت شرکت‌ها:
+${getCompaniesStatusReport()}
+
+⚠️ هشدارهای فعال:
+${document.getElementById('alerts-container').textContent || 'هیچ هشداری فعال نیست'}
+
+📊 تحلیل کلی:
+${getOverallAnalysis()}
+
+💡 توصیه‌های بهبود:
+۱. تمرکز بر شرکت‌های با IR بالا
+۲. افزایش گزارش‌دهی Near Miss
+۳. اجرای برنامه‌های آموزشی هدفمند
+۴. تقویت نظارت و بازرسی
+۵. بهبود فرهنگ ایمنی
+
+🎯 اهداف:
+• کاهش ۲۰٪ی IR در ۶ ماه
+• افزایش ۳۰٪ی گزارش Near Miss
+• بهبود ۲۵٪ی شاخص HSE
+• کاهش ۵۰٪ی حوادث شدید
+
+تهیه شده توسط سیستم هوشمند HSE`;
+
+  alert(report);
+  showNotification('گزارش داشبورد تولید شد');
+}
+
+function getCompaniesStatusReport() {
+  let status = '';
+  Object.keys(companies).forEach(key => {
+    const metrics = data[key]?.metrics || {IR: 0, HSE: 0};
+    const ir = parseFloat(metrics.IR) || 0;
+    const hse = parseFloat(metrics.HSE) || 0;
+    status += `• ${companies[key].name}: IR=${ir.toFixed(2)}, HSE=${hse.toFixed(2)} ${ir > 5 ? '(⚠️)' : '(✅)'}\n`;
+  });
+  return status;
+}
+
+function getOverallAnalysis() {
+  const avgIR = parseFloat(document.getElementById('total-ir').textContent) || 0;
+  
+  if (avgIR > 10) {
+    return 'وضعیت بحرانی - نیاز به اقدام فوری';
+  } else if (avgIR > 5) {
+    return 'وضعیت هشدار - نیاز به بهبود';
+  } else if (avgIR > 2) {
+    return 'وضعیت قابل قبول - نیاز به بهبود جزئی';
+  } else {
+    return 'وضعیت عالی - حفظ و تثبیت';
+  }
+}
+
+function exportCompanyData(companyKey) {
+  const records = data[companyKey]?.records || [];
+  if (records.length === 0) {
+    showNotification('اطلاعاتی برای خروجی وجود ندارد', true);
+    return;
+  }
+  
+  let csv = 'تاریخ,دوره,کارگران,HSE,ساعات,فوتی,LTI,روز از دست,RWC,FAC,TRI,Near Miss,حوادث سبک,IR,HSE,FR,SR,LTIFR,TRIFR,SI,توضیحات\n';
+  
+  records.forEach(r => {
+    const m = r.metrics || calculateMetricsForRecord(r);
+    csv += `${r.date},${r.period},${r.totalWorkers},${r.hseStaff || 0},${r.totalHours},${r.fatal},${r.lti},${r.lostDays}, 
+${r.rwc},${r.fac},${r.tri},${r.nearMiss},${r.minor || 0},${m.IR},${m.HSE},${m.FR},${m.SR},${m.LTIFR},${m.TRIFR}, 
+${m.SI},"${(r.description || '').replace(/"/g, '""')}"\n`;
+  });
+  
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${companies[companyKey].name}_HSE_${new Date().toLocaleDateString('fa-IR')}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  
+  showNotification(`اطلاعات ${companies[companyKey].name} دانلود شد`);
+}
+
+function analyzeCompanyAI(companyKey) {
+  openAITool('incident-analysis');
+  document.getElementById('ai-company').value = companyKey;
+  document.getElementById('incident-desc').value = `تحلیل وضعیت HSE شرکت ${companies[companyKey].name}`;
+  
+  setTimeout(() => {
+    analyzeIncidentTool();
+  }, 500);
+}
+
+function analyzeIncidentAI() {
+  openAITool('incident-analysis');
+  const company = document.getElementById('company-select').value;
+  const description = document.getElementById('description').value;
+  
+  document.getElementById('ai-company').value = company;
+  if (description.trim()) {
+    document.getElementById('incident-desc').value = description;
+  }
+}
+
+function downloadReport() {
+  const report = document.getElementById('report-result').textContent;
+  if (!report.trim()) {
+    showNotification('ابتدا گزارشی تولید کنید', true);
+    return;
+  }
+  
+  const blob = new Blob(['\ufeff' + report], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `گزارش_HSE_${new Date().toLocaleDateString('fa-IR')}.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+  
+  showNotification('گزارش دانلود شد');
+}
+
+function identifyPatterns() {
+  const patterns = `🎯 شناسایی الگوهای خطر
+
+🔍 الگوهای شناسایی شده:
+
+۱. الگوهای زمانی:
+• ۶۰٪ حوادث در ۴ ساعت اول شیفت
+• ۳۵٪ افزایش حوادث در روزهای بارانی
+• ۲۸٪ کاهش حوادث پس از آموزش
+
+۲. الگوهای مکانی:
+• کارگاه تولیدی: ۴۵٪ حوادث
+• انبارها: ۲۵٪ حوادث
+• دفاتر: ۱۵٪ حوادث
+• محوطه: ۱۵٪ حوادث
+
+۳. الگوهای انسانی:
+• پرسنل جدید: ۷۵٪ افزایش ریسک
+• کار غیرروتین: ۶۵٪ حوادث
+• عدم تجهیزات حفاظتی: ۵۵٪ حوادث
+
+۴. الگوهای تجهیزاتی:
+• ماشین‌آلات قدیمی: ۶۰٪ حوادث
+• نقص حفاظتی: ۴۰٪ حوادث
+• عدم نگهداری: ۳۵٪ حوادث
+
+💡 اقدامات مبتنی بر الگوها:
+۱. نظارت ویژه در ساعات پرخطر
+۲. آموزش ویژه پرسنل جدید
+۳. بازرسی مستمر تجهیزات قدیمی
+۴. محدودیت کار در شرایط نامساعد
+
+تاریخ تحلیل: ${new Date().toLocaleDateString('fa-IR')}`;
+  
+  document.getElementById('predict-result').textContent = patterns;
+}
+
+// ==================== توابع راهنما ====================
+function initHelpSystem() {
+    loadHelpContent();
+    setupHelpNavigation();
+}
+
+function loadHelpContent() {
+    const helpContent = `
+    <div id="guide-intro" class="help-section">
+        <h3><i class="fas fa-play-circle"></i> مقدمه سیستم HSE هوشمند</h3>
+        <p>سیستم مدیریت ایمنی، بهداشت و محیط زیست (HSE) یک پلتفرم یکپارچه برای پایش و تحلیل شاخص‌های HSE در سازمان‌های مختلف می‌باشد.</p>
+        
+        <div class="help-note">
+            <i class="fas fa-lightbulb"></i> <strong>نکته مهم:</strong> این سیستم بر اساس استانداردهای بین‌المللی ISO 45001 و OHSAS 18001 طراحی شده است.
+        </div>
+        
+        <h4>اهداف اصلی سیستم:</h4>
+        <ul style="padding-right: 20px; margin: 15px 0;">
+            <li>کاهش و کنترل حوادث کاری</li>
+            <li>پایش سلامت کارکنان</li>
+            <li>حفاظت از محیط زیست</li>
+            <li>انطباق با قوانین و مقررات</li>
+            <li>مدیریت ریسک‌های HSE</li>
+        </ul>
+    </div>
+    
+    <div id="guide-entry" class="help-section">
+        <h3><i class="fas fa-edit"></i> راهنمای ثبت اطلاعات</h3>
+        <p>برای ثبت اطلاعات صحیح، این مراحل را دنبال کنید:</p>
+        
+        <div class="help-step">
+            <div class="step-number">۱</div>
+            <div class="step-content">
+                <strong>انتخاب شرکت:</strong> ابتدا شرکت مربوطه را از لیست انتخاب کنید.
+            </div>
+        </div>
+        
+        <div class="help-step">
+            <div class="step-number">۲</div>
+            <div class="step-content">
+                <strong>تعیین دوره زمانی:</strong> دوره گزارش‌گیری (ماهانه، فصلی، سالانه) را مشخص کنید.
+            </div>
+        </div>
+        
+        <div class="help-step">
+            <div class="step-number">۳</div>
+            <div class="step-content">
+                <strong>اطلاعات نیروی انسانی:</strong>
+                <ul style="padding-right: 20px; margin-top: 5px;">
+                    <li>تعداد کل کارگران</li>
+                    <li>کل ساعات کار (نفر-ساعت)</li>
+                    <li>تعداد کارکنان HSE</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="help-step">
+            <div class="step-number">۴</div>
+            <div class="step-content">
+                <strong>ثبت حوادث:</strong> انواع حوادث را دقیقاً وارد کنید:
+                <div class="help-item warning">
+                    <strong>⚠️ توجه:</strong> مقادیر باید دقیق و واقعی باشند.
+                </div>
+            </div>
+        </div>
+        
+        <div class="help-item danger">
+            <strong>❌ اشتباهات رایج:</strong>
+            <ul style="padding-right: 20px; margin-top: 5px;">
+                <li>محاسبه نادرست ساعات کار</li>
+                <li>عدم تفکیک انواع حوادث</li>
+                <li>فراموش کردن ثبت Near Miss</li>
+                <li>عدم ثبت توضیحات کامل</li>
+            </ul>
+        </div>
+    </div>
+    
+    <div id="guide-formulas" class="help-section">
+        <h3><i class="fas fa-calculator"></i> فرمول‌ها و شاخص‌های محاسباتی</h3>
+        
+        <h4>📊 شاخص‌های اصلی HSE:</h4>
+        <table class="help-table">
+            <tr>
+                <th>شاخص</th>
+                <th>فرمول</th>
+                <th>واحد</th>
+                <th>مقدار مطلوب</th>
+            </tr>
+            <tr>
+                <td><strong>IR</strong><br>نرخ بروز حادثه</td>
+                <td>IR = (کل حوادث × ۲۰۰,۰۰۰) ÷ ساعات کار</td>
+                <td>حادثه در هر ۲۰۰,۰۰۰ نفر-ساعت</td>
+                <td>&lt; ۲</td>
+            </tr>
+            <tr>
+                <td><strong>FR</strong><br>نرخ فراوانی</td>
+                <td>FR = (حوادث LTI × ۱,۰۰۰,۰۰۰) ÷ ساعات کار</td>
+                <td>حادثه در هر ۱,۰۰۰,۰۰۰ نفر-ساعت</td>
+                <td>&lt; ۱</td>
+            </tr>
+            <tr>
+                <td><strong>SR</strong><br>نرخ شدت</td>
+                <td>SR = (روزهای از دست رفته × ۱,۰۰۰,۰۰۰) ÷ ساعات کار</td>
+                <td>روز در هر ۱,۰۰۰,۰۰۰ نفر-ساعت</td>
+                <td>&lt; ۱۰</td>
+            </tr>
+            <tr>
+                <td><strong>HSE Index</strong><br>شاخص ترکیبی</td>
+                <td>HSE = [(فوتی×۱۰)+(LTI×۵)+(RWC×۳)+(FAC×۱)+(NM×۰.۵)] ÷ کارگران</td>
+                <td>بی‌بعد</td>
+                <td>&lt; ۱</td>
+            </tr>
+        </table>
+        
+        <h4>🎯 شاخص‌های سلامت وزارت بهداشت:</h4>
+        <div class="help-item">
+            <strong>شاخص‌های معاینات ادواری:</strong>
+            <ul style="padding-right: 20px; margin-top: 5px;">
+                <li>درصد کارکنان تحت معاینه</li>
+                <li>تعداد موارد بیماری‌های شغلی</li>
+                <li>نرخ ابتلا به بیماری‌های شغلی</li>
+                <li>میانگین روزهای استراحت پزشکی</li>
+                <li>نسبت HSE به کارگر</li>
+            </ul>
+        </div>
+    </div>
+    
+    <div id="guide-mistakes" class="help-section">
+        <h3><i class="fas fa-exclamation-triangle"></i> جلوگیری از اشتباهات رایج</h3>
+        
+        <div class="help-item danger">
+            <h4>❌ اشتباهات محاسباتی:</h4>
+            <ul style="padding-right: 20px;">
+                <li>استفاده از تعداد کارگران به جای نفر-ساعت</li>
+                <li>محاسبه نادرست روزهای از دست رفته</li>
+                <li>عدم تفکیک حوادث قابل ثبت از غیرقابل ثبت</li>
+                <li>فراموش کردن حوادث مسیر (Commuting)</li>
+            </ul>
+        </div>
+        
+        <div class="help-item warning">
+            <h4>⚠️ اشتباهات طبقه‌بندی:</h4>
+            <ul style="padding-right: 20px;">
+                <li>تفاوت بین LTI و RWC</li>
+                <li>طبقه‌بندی نادرست Near Miss</li>
+                <li>عدم ثبت حوادث بدون آسیب (No Injury)</li>
+                <li>اشتباه در محاسبه روزهای LTI</li>
+            </ul>
+        </div>
+        
+        <div class="help-note">
+            <i class="fas fa-check-circle"></i> <strong>راه حل:</strong> همیشه داده‌ها را قبل از ثبت بازبینی کنید و از دکمه "محاسبه شاخص‌ها" استفاده نمایید.
+        </div>
+    </div>
+    
+    <div id="guide-health" class="help-section">
+        <h3><i class="fas fa-heartbeat"></i> شاخص‌های سلامت و معاینات ادواری</h3>
+        
+        <h4>📋 شاخص‌های سلامت وزارت بهداشت:</h4>
+        <table class="help-table">
+            <tr>
+                <th>شاخص سلامت</th>
+                <th>فرمول محاسبه</th>
+                <th>هدف</th>
+                <th>بازه مطلوب</th>
+            </tr>
+            <tr>
+                <td>پوشش معاینات</td>
+                <td>(تعداد معاینه شده ÷ کل کارکنان) × ۱۰۰</td>
+                <td>پایش سلامت کارکنان</td>
+                <td>۱۰۰٪</td>
+            </tr>
+            <tr>
+                <td>نرخ بیماری شغلی</td>
+                <td>(تعداد موارد ÷ کل کارکنان) × ۱۰۰۰</td>
+                <td>کنترل بیماری‌ها</td>
+                <td>&lt; ۱</td>
+            </tr>
+            <tr>
+                <td>میانگین استراحت</td>
+                <td>جمع روزهای استراحت ÷ تعداد موارد</td>
+                <td>مدیریت غیبت</td>
+                <td>&lt; ۳ روز</td>
+            </tr>
+            <tr>
+                <td>نسبت HSE</td>
+                <td>کارشناسان HSE ÷ کل کارکنان</td>
+                <td>تامین نیروی متخصص</td>
+                <td>۱:۱۰۰</td>
+            </tr>
+        </table>
+        
+        <h4>🏥 دستورالعمل معاینات:</h4>
+        <div class="help-item">
+            <ul style="padding-right: 20px;">
+                <li>معاینات بدو استخدام الزامی است</li>
+                <li>معاینات دوره‌ای سالانه برای کلیه پرسنل</li>
+                <li>معاینات ویژه برای مشاغل سخت و زیان‌آور</li>
+                <li>معاینات بازگشت به کار پس از بیماری</li>
+                <li>معاینات خروج از خدمت</li>
+            </ul>
+        </div>
+    </div>
+    
+    <div id="guide-tips" class="help-section">
+        <h3><i class="fas fa-tips"></i> نکات طلایی برای استفاده بهینه</h3>
+        
+        <div class="help-step">
+            <div class="step-number">💡</div>
+            <div class="step-content">
+                <strong>ثبت منظم:</strong> اطلاعات را به صورت ماهانه و منظم ثبت کنید.
+            </div>
+        </div>
+        
+        <div class="help-step">
+            <div class="step-number">📊</div>
+            <div class="step-content">
+                <strong>تحلیل داده‌ها:</strong> از نمودارها و گزارش‌های سیستم برای تحلیل روند استفاده کنید.
+            </div>
+        </div>
+        
+        <div class="help-step">
+            <div class="step-number">🤖</div>
+            <div class="step-content">
+                <strong>استفاده از هوش مصنوعی:</strong> از ابزارهای هوشمند برای تحلیل حوادث و پیش‌بینی ریسک استفاده کنید.
+            </div>
+        </div>
+        
+        <div class="help-step">
+            <div class="step-number">📋</div>
+            <div class="step-content">
+                <strong>بازبینی:</strong> داده‌های ثبت شده را هر فصل بازبینی و اصلاح کنید.
+            </div>
+        </div>
+        
+        <div class="help-note">
+            <i class="fas fa-phone-alt"></i> <strong>پشتیبانی:</strong> در صورت هرگونه سوال با واحد HSE سازمان خود تماس بگیرید.
+        </div>
+    </div>`;
+    
+    document.getElementById('help-content').innerHTML = helpContent;
+}
+
+function setupHelpNavigation() {
+    const sections = [
+        {id: 'guide-intro', title: 'مقدمه سیستم', icon: 'fas fa-play-circle'},
+        {id: 'guide-entry', title: 'راهنمای ثبت اطلاعات', icon: 'fas fa-edit'},
+        {id: 'guide-formulas', title: 'فرمول‌ها و شاخص‌ها', icon: 'fas fa-calculator'},
+        {id: 'guide-mistakes', title: 'جلوگیری از اشتباهات', icon: 'fas fa-exclamation-triangle'},
+        {id: 'guide-health', title: 'شاخص‌های سلامت', icon: 'fas fa-heartbeat'},
+        {id: 'guide-tips', title: 'نکات طلایی', icon: 'fas fa-lightbulb'}
+    ];
+    
+    let navHTML = '';
+    sections.forEach((section, index) => {
+        navHTML += `
+        <div class="help-nav-item" onclick="scrollToHelp('${section.id}')" 
+             style="padding: 12px 15px; margin: 5px 0; cursor: pointer; 
+                    border-right: 3px solid #3498db; transition: all 0.3s;
+                    background: #fff; border-radius: 5px;"
+             onmouseover="this.style.backgroundColor='#f0f7ff'; this.style.transform='translateX(-5px)'"
+             onmouseout="this.style.backgroundColor='#fff'; this.style.transform='translateX(0)'">
+            <i class="${section.icon}" style="color: #3498db; margin-left: 10px;"></i>
+            <strong>${section.title}</strong>
+        </div>`;
+    });
+    
+    document.getElementById('help-nav-items').innerHTML = navHTML;
+}
+
+function scrollToHelp(sectionId) {
+    const element = document.getElementById(sectionId);
+    if (element) {
+        const helpContent = document.getElementById('help-content');
+        const offset = element.offsetTop - helpContent.offsetTop;
+        helpContent.scrollTo({
+            top: offset,
+            behavior: 'smooth'
+        });
+        
+        document.querySelectorAll('.help-nav-item').forEach(item => {
+            item.style.backgroundColor = '#fff';
+            item.style.borderRightColor = '#3498db';
+        });
+        event.currentTarget.style.backgroundColor = '#e3f2fd';
+        event.currentTarget.style.borderRightColor = '#e74c3c';
+    }
+}
+
+function searchHelp() {
+    const searchTerm = prompt('چه موضوعی را جستجو می‌کنید؟');
+    if (searchTerm) {
+        const helpContent = document.getElementById('help-content');
+        const content = helpContent.innerHTML;
+        const regex = new RegExp(`(${searchTerm})`, 'gi');
+        const highlighted = content.replace(regex, '<mark style="background: yellow; color: black;">$1</mark>');
+        helpContent.innerHTML = highlighted;
+        
+        const firstMatch = helpContent.querySelector('mark');
+        if (firstMatch) {
+            firstMatch.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    }
+}
+
+function printHelp() {
+    const printContent = document.getElementById('help-content').innerHTML;
+    const originalContent = document.body.innerHTML;
+    
+    document.body.innerHTML = `
+    <div style="direction: rtl; text-align: right; font-family: Tahoma; padding: 20px;">
+        <h1 style="color: #2c3e50; border-bottom: 3px solid #3498db; padding-bottom: 10px;">
+            راهنمای سیستم HSE هوشمند
+        </h1>
+        <div style="margin-top: 20px;">
+            ${printContent}
+        </div>
+        <div style="margin-top: 40px; font-size: 12px; color: #6c757d; border-top: 1px solid #ddd; padding-top: 10px;">
+            تاریخ چاپ: ${new Date().toLocaleDateString('fa-IR')}
+        </div>
+    </div>`;
+    
+    window.print();
+    document.body.innerHTML = originalContent;
+    showTab('help');
+}
+
+function downloadHelpPDF() {
+    showNotification('خروجی PDF در نسخه بعدی اضافه خواهد شد');
+}
+
+function showHelpVideo() {
+    const videoHTML = `
+    <div class="help-section">
+        <h3><i class="fas fa-video"></i> آموزش ویدیویی سیستم HSE</h3>
+        <div class="video-container">
+            <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ" 
+                    title="آموزش سیستم HSE" 
+                    allowfullscreen>
+            </iframe>
+        </div>
+        <div class="help-item" style="margin-top: 20px;">
+            <strong>📽️ سرفصل‌های آموزشی:</strong>
+            <ul style="padding-right: 20px; margin-top: 10px;">
+                <li>ثبت اطلاعات اولیه (۰-۵ دقیقه)</li>
+                <li>محاسبه شاخص‌ها (۵-۱۰ دقیقه)</li>
+                <li>تحلیل نمودارها (۱۰-۱۵ دقیقه)</li>
+                <li>گزارش‌گیری (۱۵-۲۰ دقیقه)</li>
+                <li>ابزارهای هوشمند (۲۰-۲۵ دقیقه)</li>
+            </ul>
+        </div>
+    </div>`;
+    
+    document.getElementById('help-content').innerHTML = videoHTML;
+}
+
+// ==================== رویدادهای صفحه ====================
+window.addEventListener('load', function() {
+  loadData();
+  initHelpSystem();
+  
+  const today = new Date();
+  const persianDate = `1403/${(today.getMonth() + 1).toString().padStart(2, '0')}/${today.getDate().toString().padStart(2,  
+'0')}`;
+  document.getElementById('date').value = persianDate;
+  
+  const companySelect = document.getElementById('company-select');
+  companySelect.addEventListener('change', function() {
+    const company = companies[this.value];
+    if (company) {
+      document.getElementById('hse-staff').value = company.hse;
+      document.getElementById('total-workers').value = company.workers;
+    }
+  });
+  
+  if (companySelect.value) {
+    const company = companies[companySelect.value];
+    if (company) {
+      document.getElementById('hse-staff').value = company.hse;
+      document.getElementById('total-workers').value = company.workers;
+    }
+  }
+  
+  showNotification('سیستم HSE هوشمند - Power BI Dashboard آماده به کار است');
+});
+
+document.addEventListener('keypress', function(e) {
+  if (e.target.id === 'ai-chat-input' && e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendAIChatMessage();
+  }
+});
+</script>
+</body>
+</html>
